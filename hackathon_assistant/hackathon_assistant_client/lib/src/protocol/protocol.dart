@@ -11,12 +11,22 @@
 
 // ignore_for_file: no_leading_underscores_for_library_prefixes
 import 'package:serverpod_client/serverpod_client.dart' as _i1;
-import 'greetings/greeting.dart' as _i2;
+import 'action_log.dart' as _i2;
+import 'greetings/greeting.dart' as _i3;
+import 'routine.dart' as _i4;
+import 'suggestion_card.dart' as _i5;
+import 'time_block.dart' as _i6;
+import 'user_profile.dart' as _i7;
 import 'package:serverpod_auth_idp_client/serverpod_auth_idp_client.dart'
-    as _i3;
+    as _i8;
 import 'package:serverpod_auth_core_client/serverpod_auth_core_client.dart'
-    as _i4;
+    as _i9;
+export 'action_log.dart';
 export 'greetings/greeting.dart';
+export 'routine.dart';
+export 'suggestion_card.dart';
+export 'time_block.dart';
+export 'user_profile.dart';
 export 'client.dart';
 
 class Protocol extends _i1.SerializationManager {
@@ -53,24 +63,59 @@ class Protocol extends _i1.SerializationManager {
       }
     }
 
-    if (t == _i2.Greeting) {
-      return _i2.Greeting.fromJson(data) as T;
+    if (t == _i2.ActionLog) {
+      return _i2.ActionLog.fromJson(data) as T;
     }
-    if (t == _i1.getType<_i2.Greeting?>()) {
-      return (data != null ? _i2.Greeting.fromJson(data) : null) as T;
+    if (t == _i3.Greeting) {
+      return _i3.Greeting.fromJson(data) as T;
+    }
+    if (t == _i4.Routine) {
+      return _i4.Routine.fromJson(data) as T;
+    }
+    if (t == _i5.SuggestionCard) {
+      return _i5.SuggestionCard.fromJson(data) as T;
+    }
+    if (t == _i6.TimeBlock) {
+      return _i6.TimeBlock.fromJson(data) as T;
+    }
+    if (t == _i7.UserProfile) {
+      return _i7.UserProfile.fromJson(data) as T;
+    }
+    if (t == _i1.getType<_i2.ActionLog?>()) {
+      return (data != null ? _i2.ActionLog.fromJson(data) : null) as T;
+    }
+    if (t == _i1.getType<_i3.Greeting?>()) {
+      return (data != null ? _i3.Greeting.fromJson(data) : null) as T;
+    }
+    if (t == _i1.getType<_i4.Routine?>()) {
+      return (data != null ? _i4.Routine.fromJson(data) : null) as T;
+    }
+    if (t == _i1.getType<_i5.SuggestionCard?>()) {
+      return (data != null ? _i5.SuggestionCard.fromJson(data) : null) as T;
+    }
+    if (t == _i1.getType<_i6.TimeBlock?>()) {
+      return (data != null ? _i6.TimeBlock.fromJson(data) : null) as T;
+    }
+    if (t == _i1.getType<_i7.UserProfile?>()) {
+      return (data != null ? _i7.UserProfile.fromJson(data) : null) as T;
     }
     try {
-      return _i3.Protocol().deserialize<T>(data, t);
+      return _i8.Protocol().deserialize<T>(data, t);
     } on _i1.DeserializationTypeNotFoundException catch (_) {}
     try {
-      return _i4.Protocol().deserialize<T>(data, t);
+      return _i9.Protocol().deserialize<T>(data, t);
     } on _i1.DeserializationTypeNotFoundException catch (_) {}
     return super.deserialize<T>(data, t);
   }
 
   static String? getClassNameForType(Type type) {
     return switch (type) {
-      _i2.Greeting => 'Greeting',
+      _i2.ActionLog => 'ActionLog',
+      _i3.Greeting => 'Greeting',
+      _i4.Routine => 'Routine',
+      _i5.SuggestionCard => 'SuggestionCard',
+      _i6.TimeBlock => 'TimeBlock',
+      _i7.UserProfile => 'UserProfile',
       _ => null,
     };
   }
@@ -88,14 +133,24 @@ class Protocol extends _i1.SerializationManager {
     }
 
     switch (data) {
-      case _i2.Greeting():
+      case _i2.ActionLog():
+        return 'ActionLog';
+      case _i3.Greeting():
         return 'Greeting';
+      case _i4.Routine():
+        return 'Routine';
+      case _i5.SuggestionCard():
+        return 'SuggestionCard';
+      case _i6.TimeBlock():
+        return 'TimeBlock';
+      case _i7.UserProfile():
+        return 'UserProfile';
     }
-    className = _i3.Protocol().getClassNameForObject(data);
+    className = _i8.Protocol().getClassNameForObject(data);
     if (className != null) {
       return 'serverpod_auth_idp.$className';
     }
-    className = _i4.Protocol().getClassNameForObject(data);
+    className = _i9.Protocol().getClassNameForObject(data);
     if (className != null) {
       return 'serverpod_auth_core.$className';
     }
@@ -108,16 +163,31 @@ class Protocol extends _i1.SerializationManager {
     if (dataClassName is! String) {
       return super.deserializeByClassName(data);
     }
+    if (dataClassName == 'ActionLog') {
+      return deserialize<_i2.ActionLog>(data['data']);
+    }
     if (dataClassName == 'Greeting') {
-      return deserialize<_i2.Greeting>(data['data']);
+      return deserialize<_i3.Greeting>(data['data']);
+    }
+    if (dataClassName == 'Routine') {
+      return deserialize<_i4.Routine>(data['data']);
+    }
+    if (dataClassName == 'SuggestionCard') {
+      return deserialize<_i5.SuggestionCard>(data['data']);
+    }
+    if (dataClassName == 'TimeBlock') {
+      return deserialize<_i6.TimeBlock>(data['data']);
+    }
+    if (dataClassName == 'UserProfile') {
+      return deserialize<_i7.UserProfile>(data['data']);
     }
     if (dataClassName.startsWith('serverpod_auth_idp.')) {
       data['className'] = dataClassName.substring(19);
-      return _i3.Protocol().deserializeByClassName(data);
+      return _i8.Protocol().deserializeByClassName(data);
     }
     if (dataClassName.startsWith('serverpod_auth_core.')) {
       data['className'] = dataClassName.substring(20);
-      return _i4.Protocol().deserializeByClassName(data);
+      return _i9.Protocol().deserializeByClassName(data);
     }
     return super.deserializeByClassName(data);
   }
@@ -132,10 +202,10 @@ class Protocol extends _i1.SerializationManager {
       return null;
     }
     try {
-      return _i3.Protocol().mapRecordToJson(record);
+      return _i8.Protocol().mapRecordToJson(record);
     } catch (_) {}
     try {
-      return _i4.Protocol().mapRecordToJson(record);
+      return _i9.Protocol().mapRecordToJson(record);
     } catch (_) {}
     throw Exception('Unsupported record type ${record.runtimeType}');
   }
