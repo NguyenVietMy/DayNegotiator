@@ -2,14 +2,14 @@
   "master": {
     "tasks": [
       {
-        "id": 1,
+        "id": "1",
         "title": "Setup Flutter project with Serverpod integration",
         "description": "Initialize Flutter app structure following Flutter app architecture best practices and integrate Serverpod for backend communication",
         "details": "Create new Flutter project with lib structure: features/ (today_feed, plan, settings, onboarding), core/ (services, models, repositories). Add Serverpod client dependencies: serverpod_flutter. Generate Serverpod client code from endpoints. Implement basic navigation with MaterialApp.router. Setup Provider or Riverpod for state management following Flutter UI/Data layer separation.",
         "testStrategy": "Verify project builds successfully on iOS/Android. Test Serverpod client initialization connects to dev server. Unit test navigation between screens.",
         "priority": "high",
         "dependencies": [],
-        "status": "pending",
+        "status": "done",
         "subtasks": [
           {
             "id": 1,
@@ -18,7 +18,8 @@
             "dependencies": [],
             "details": "Run 'flutter create app_name', then create directories: lib/features/today_feed, lib/features/plan, lib/features/settings, lib/features/onboarding, lib/core/services, lib/core/models, lib/core/repositories. Ensure separation of UI and Data layers per Flutter architecture guide.",
             "status": "pending",
-            "testStrategy": "Verify folder structure exists and project runs 'flutter pub get' without errors."
+            "testStrategy": "Verify folder structure exists and project runs 'flutter pub get' without errors.",
+            "parentId": "undefined"
           },
           {
             "id": 2,
@@ -29,7 +30,8 @@
             ],
             "details": "Update pubspec.yaml with serverpod_flutter: ^latest_version, run 'flutter pub get'. Configure serverpod.yaml with endpoint URLs, run 'flutter packages pub run build_runner build' to generate client code in lib/core/services.",
             "status": "pending",
-            "testStrategy": "Verify generated client files exist and import without errors. Test basic client initialization."
+            "testStrategy": "Verify generated client files exist and import without errors. Test basic client initialization.",
+            "parentId": "undefined"
           },
           {
             "id": 3,
@@ -40,7 +42,8 @@
             ],
             "details": "In main.dart, wrap app with MaterialApp.router, define GoRouter with routes for today_feed, plan, settings, onboarding. Create lib/core/routes/router.dart with initialLocation to onboarding. Ensure proper navigation guards.",
             "status": "pending",
-            "testStrategy": "Test navigation between routes using integration tests. Verify deep links work if configured."
+            "testStrategy": "Test navigation between routes using integration tests. Verify deep links work if configured.",
+            "parentId": "undefined"
           },
           {
             "id": 4,
@@ -52,7 +55,8 @@
             ],
             "details": "Add flutter_riverpod dependency, wrap main app with ProviderScope. Create providers in lib/core/providers for Serverpod client, auth state. Implement repositories in core/repositories using generated Serverpod client. Views in features/ use ConsumerWidget.",
             "status": "pending",
-            "testStrategy": "Unit test providers with mock repositories. Verify state updates trigger UI rebuilds correctly."
+            "testStrategy": "Unit test providers with mock repositories. Verify state updates trigger UI rebuilds correctly.",
+            "parentId": "undefined"
           },
           {
             "id": 5,
@@ -65,12 +69,14 @@
             ],
             "details": "Run 'flutter build ios' and 'flutter build apk --debug'. Implement init function in main.dart that calls Serverpod client.connect() to dev server URL. Add error handling for connection failures with retry logic.",
             "status": "pending",
-            "testStrategy": "Test builds succeed on both platforms. Integration test confirms Serverpod client connects and basic endpoint call returns mock data."
+            "testStrategy": "Test builds succeed on both platforms. Integration test confirms Serverpod client connects and basic endpoint call returns mock data.",
+            "parentId": "undefined"
           }
-        ]
+        ],
+        "updatedAt": "2026-01-16T04:41:57.783Z"
       },
       {
-        "id": 2,
+        "id": "2",
         "title": "Implement Serverpod entities and database migrations",
         "description": "Create all required Serverpod database entities exactly matching PRD data model specifications",
         "details": "Define Serverpod modules with entities: UserProfile (all fields incl. timezone, locationLat/Lng, modes), Routine (type enum WALK|HYDRATE|PILLS, params JSON), TimeBlock (startAt/endAt timestamps, source enum), SuggestionCard (type enum, status enum, dedupeKey), ActionLog. Add database indexes on userId, dedupeKey, startAt, status+expiresAt. Run migrations.",
@@ -86,7 +92,8 @@
             "dependencies": [],
             "details": "Use Serverpod @Entity annotation. Define fields with correct types: String id, timezone (String), locationLat/double, locationLng/double, modes (List<String> or JSON). Routine: type (String enum), params (jsonb). Ensure foreign keys like userId.",
             "status": "pending",
-            "testStrategy": "Verify entity classes compile and fields match PRD schema via code review."
+            "testStrategy": "Verify entity classes compile and fields match PRD schema via code review.",
+            "parentId": "undefined"
           },
           {
             "id": 2,
@@ -97,7 +104,8 @@
             ],
             "details": "TimeBlock: startAt/endAt (DateTime), source (String enum). SuggestionCard: type/status (enums), dedupeKey (String), userId. ActionLog: log fields like action, timestamp, userId. Add Table relations where needed (e.g., SuggestionCard to userId).",
             "status": "pending",
-            "testStrategy": "Check entity definitions for correct data types and relationships via static analysis."
+            "testStrategy": "Check entity definitions for correct data types and relationships via static analysis.",
+            "parentId": "undefined"
           },
           {
             "id": 3,
@@ -108,7 +116,8 @@
             ],
             "details": "Use Serverpod @index annotation: single indexes on userId (UserProfile, TimeBlock, etc.), dedupeKey (SuggestionCard), startAt (TimeBlock); composite on (status, expiresAt) for SuggestionCard. Ensure unique where appropriate.",
             "status": "pending",
-            "testStrategy": "Inspect generated YAML files to confirm index definitions match specs."
+            "testStrategy": "Inspect generated YAML files to confirm index definitions match specs.",
+            "parentId": "undefined"
           },
           {
             "id": 4,
@@ -119,7 +128,8 @@
             ],
             "details": "Execute 'serverpod generate' in project root. Verify lib/src/generated/ contains entity modules, database.yaml, and protocols.yaml without errors. Fix any generation issues from field types.",
             "status": "pending",
-            "testStrategy": "Confirm no generation errors and YAML schema reflects all entities/indexes."
+            "testStrategy": "Confirm no generation errors and YAML schema reflects all entities/indexes.",
+            "parentId": "undefined"
           },
           {
             "id": 5,
@@ -130,20 +140,21 @@
             ],
             "details": "Run 'serverpod create-migrations' then 'serverpod run migrations'. Connect to DB (psql/psqlite) and inspect tables/columns/indexes. Test basic CRUD with session.insert/find methods using mock data.",
             "status": "pending",
-            "testStrategy": "SQL queries verify schema exact match to PRD; unit tests for entity CRUD operations succeed with mock data."
+            "testStrategy": "SQL queries verify schema exact match to PRD; unit tests for entity CRUD operations succeed with mock data.",
+            "parentId": "undefined"
           }
         ]
       },
       {
-        "id": 3,
+        "id": "3",
         "title": "Build Onboarding screen with profile setup",
         "description": "Create onboarding flow that collects user profile data and saves via POST /profile/setup endpoint",
         "details": "Implement form with timezone picker (auto-detect), sleep/wake time pickers, location input (lat/lng + city), routine creation (walk distance + window), mode toggles. Add validation: time window start<end, distance 0-50km, valid timezone. Call Serverpod POST /profile/setup with exact request structure from PRD. Navigate to Today Feed on success.",
         "testStrategy": "Test form validation catches invalid inputs. Verify API request matches PRD structure. Mock Serverpod response and test navigation.",
         "priority": "high",
         "dependencies": [
-          1,
-          2
+          "1",
+          "2"
         ],
         "status": "pending",
         "subtasks": [
@@ -154,7 +165,8 @@
             "dependencies": [],
             "details": "Use Flutter Form widget with Column layout. Implement timezone picker with auto-detect using device timezone package. Add TimePicker for sleep/wake times. Include TextField for city with lat/lng display. Add sliders/toggles for walk distance (0-50km) and time window, plus mode switches. Style per app theme.",
             "status": "pending",
-            "testStrategy": "Verify form renders all fields correctly. Test timezone auto-detect matches device. Ensure initial values load properly."
+            "testStrategy": "Verify form renders all fields correctly. Test timezone auto-detect matches device. Ensure initial values load properly.",
+            "parentId": "undefined"
           },
           {
             "id": 2,
@@ -165,7 +177,8 @@
             ],
             "details": "Create Form validators for each field. Time window: validate startTime.isBefore(endTime). Distance: clamp between 0.0 and 50.0 km. Timezone: validate against known timezone list. Location: require valid lat/lng or city. Show error messages below each invalid field using Flutter's validator pattern.",
             "status": "pending",
-            "testStrategy": "Unit test validators with edge cases: equal start/end times, distance -1/51km, invalid timezone. Widget test form submission rejection on invalid data."
+            "testStrategy": "Unit test validators with edge cases: equal start/end times, distance -1/51km, invalid timezone. Widget test form submission rejection on invalid data.",
+            "parentId": "undefined"
           },
           {
             "id": 3,
@@ -177,7 +190,8 @@
             ],
             "details": "Create ProfileSetupRepository with Serverpod client call. Map form data to exact request model from PRD: {timezone, sleepTime, wakeTime, location{lat, lng, city}, routine{walkDistanceKm, window{start, end}}, modes[]}. Handle loading state and error display. Use try-catch for network failures.",
             "status": "pending",
-            "testStrategy": "Mock Serverpod response. Verify request payload JSON matches PRD structure exactly. Test error handling displays user-friendly messages."
+            "testStrategy": "Mock Serverpod response. Verify request payload JSON matches PRD structure exactly. Test error handling displays user-friendly messages.",
+            "parentId": "undefined"
           },
           {
             "id": 4,
@@ -188,7 +202,8 @@
             ],
             "details": "Use GoRouter or Navigator.pushReplacement to route to TodayFeed screen on 200 response. Show loading spinner during API call. Display snackbar for success ('Profile saved!') or errors ('Please check your inputs'). Prevent multiple submissions with submit button disable.",
             "status": "pending",
-            "testStrategy": "Integration test: mock success response navigates correctly. Mock failure shows error UI. Verify no double-submission on rapid taps."
+            "testStrategy": "Integration test: mock success response navigates correctly. Mock failure shows error UI. Verify no double-submission on rapid taps.",
+            "parentId": "undefined"
           },
           {
             "id": 5,
@@ -201,20 +216,21 @@
             ],
             "details": "Add LinearProgressIndicator showing 100% on submit. Implement contextual tooltips for complex fields (walk window, modes). Add subtle animations for field focus. Include 'Skip' button (saves minimal profile). Ensure form is scrollable and keyboard-friendly. Test on different screen sizes.",
             "status": "pending",
-            "testStrategy": "Manual UX test: complete flow under 2 minutes. Verify progress bar updates. Test skip functionality saves minimal data correctly."
+            "testStrategy": "Manual UX test: complete flow under 2 minutes. Verify progress bar updates. Test skip functionality saves minimal data correctly.",
+            "parentId": "undefined"
           }
         ]
       },
       {
-        "id": 4,
+        "id": "4",
         "title": "Implement Today Feed screen with SuggestionCard UI",
         "description": "Build main Today Feed screen displaying negotiation cards with action chips per PRD card anatomy",
         "details": "Fetch data via GET /today/feed. Display ListView of cards with: title, context snippet (weather + routine), action chips (Earlier/Indoor/Skip), status indicator. Implement card tap handling. Use Flutter ListView.builder for performance. Add empty states: 'Add routine to get started', 'No suggestions right now'.",
         "testStrategy": "Test feed loads mock cards correctly. Verify action chips render all 3 options. Test empty states display properly.",
         "priority": "high",
         "dependencies": [
-          1,
-          2
+          "1",
+          "2"
         ],
         "status": "pending",
         "subtasks": [
@@ -225,7 +241,8 @@
             "dependencies": [],
             "details": "Create Stateless/StatefulWidget with Scaffold, AppBar(title: 'Today'), body: Container with ListView.builder or empty state placeholder. Use proper padding and safe area.",
             "status": "pending",
-            "testStrategy": "Verify screen scaffolds correctly with AppBar and empty body container renders without errors"
+            "testStrategy": "Verify screen scaffolds correctly with AppBar and empty body container renders without errors",
+            "parentId": "undefined"
           },
           {
             "id": 2,
@@ -236,7 +253,8 @@
             ],
             "details": "Use http GET /today/feed endpoint. Implement FutureBuilder or state management for loading spinner, error widget, and data list. Parse JSON response into SuggestionCard model list.",
             "status": "pending",
-            "testStrategy": "Test API call returns mock data successfully. Verify loading spinner shows during fetch. Test error state displays on 500 response."
+            "testStrategy": "Test API call returns mock data successfully. Verify loading spinner shows during fetch. Test error state displays on 500 response.",
+            "parentId": "undefined"
           },
           {
             "id": 3,
@@ -247,7 +265,8 @@
             ],
             "details": "Card with Column: title (bold), context snippet (weather+routine Row), action chips (Earlier/Indoor/Skip as ChoiceChip), status indicator (CircleAvatar with color/icon). Implement onTap for card navigation.",
             "status": "pending",
-            "testStrategy": "Verify card renders all elements: title, context text, 3 action chips, status dot. Test chip taps trigger callbacks."
+            "testStrategy": "Verify card renders all elements: title, context text, 3 action chips, status dot. Test chip taps trigger callbacks.",
+            "parentId": "undefined"
           },
           {
             "id": 4,
@@ -259,7 +278,8 @@
             ],
             "details": "Use ListView.builder(itemCount: cards.length, itemBuilder: (context, index) => SuggestionCard(cards[index])). Add conditional empty states: 'Add routine to get started' or 'No suggestions right now' with centered Column+icon.",
             "status": "pending",
-            "testStrategy": "Test ListView renders 3+ mock cards smoothly. Verify empty state A shows when no routines. Verify empty state B shows when API returns empty array."
+            "testStrategy": "Test ListView renders 3+ mock cards smoothly. Verify empty state A shows when no routines. Verify empty state B shows when API returns empty array.",
+            "parentId": "undefined"
           },
           {
             "id": 5,
@@ -271,19 +291,20 @@
             ],
             "details": "On card tap: Navigator.push to detail screen with card ID. On chip taps: show confirmation dialog then POST to action endpoint with payload (Earlier:pace, Indoor:fixed, Skip:mark). Show snackbar feedback. Update local card status optimistically.",
             "status": "pending",
-            "testStrategy": "Test card tap navigates to detail. Test each chip POSTs correct payload to mock endpoint. Verify optimistic UI updates and snackbar shows success/error."
+            "testStrategy": "Test card tap navigates to detail. Test each chip POSTs correct payload to mock endpoint. Verify optimistic UI updates and snackbar shows success/error.",
+            "parentId": "undefined"
           }
         ]
       },
       {
-        "id": 5,
+        "id": "5",
         "title": "Create Rule Engine for weather-walk negotiation (R1)",
         "description": "Implement deterministic rule engine for MVP Rule R1: Heavy rain overlaps walk window",
         "details": "Create RuleEngine service class. Implement R1 logic: check forecast precip>=HEAVY && overlap(routine.window, forecast.window). Generate SuggestionCard with type WEATHER_WALK_NEGOTIATION, actions [EARLIER(true), INDOOR(false), SKIP(false)], context JSON matching PRD. Generate dedupeKey = userId+type+routineId+forecastBucket.",
         "testStrategy": "Unit test R1 with mock forecast data: overlap true/false, precip thresholds. Verify card structure matches PRD exactly.",
         "priority": "high",
         "dependencies": [
-          2
+          "2"
         ],
         "status": "pending",
         "subtasks": [
@@ -294,7 +315,8 @@
             "dependencies": [],
             "details": "Create a new Serverpod service class named RuleEngine. Include imports for relevant entities (Routine, SuggestionCard, forecast models). Add constructor accepting userId, routineId, forecast data. Define constants like HEAVY precip threshold (e.g., 5mm/hr matching PRD).",
             "status": "pending",
-            "testStrategy": "Verify class initializes without errors with mock data."
+            "testStrategy": "Verify class initializes without errors with mock data.",
+            "parentId": "undefined"
           },
           {
             "id": 2,
@@ -305,7 +327,8 @@
             ],
             "details": "Implement boolean method evaluateR1(forecast, routine): check forecast.precip >= HEAVY && windowOverlap(routine.window, forecast.window). Define windowOverlap helper: !(end1 <= start2 || end2 <= start1). Handle timezone-aware timestamps from UserProfile.",
             "status": "pending",
-            "testStrategy": "Unit test true/false cases: precip threshold cross, full/partial/no overlap."
+            "testStrategy": "Unit test true/false cases: precip threshold cross, full/partial/no overlap.",
+            "parentId": "undefined"
           },
           {
             "id": 3,
@@ -317,7 +340,8 @@
             ],
             "details": "In evaluateR1 true case, construct SuggestionCard: type=WEATHER_WALK_NEGOTIATION, actions=[EARLIER(true), INDOOR(false), SKIP(false)], context JSON with precip, overlap details, routine info per PRD schema. Set status=PENDING, expiresAt.",
             "status": "pending",
-            "testStrategy": "Verify card JSON structure exactly matches PRD spec, actions array correct."
+            "testStrategy": "Verify card JSON structure exactly matches PRD spec, actions array correct.",
+            "parentId": "undefined"
           },
           {
             "id": 4,
@@ -329,7 +353,8 @@
             ],
             "details": "Add method generateDedupeKey(userId, type, routineId, forecastBucket): concatenate strings with separator (e.g., '_'). Ensure forecastBucket from forecast data (e.g., hourly bucket ID). Set on SuggestionCard before save.",
             "status": "pending",
-            "testStrategy": "Test uniqueness: different inputs produce unique keys, same inputs match."
+            "testStrategy": "Test uniqueness: different inputs produce unique keys, same inputs match.",
+            "parentId": "undefined"
           },
           {
             "id": 5,
@@ -342,20 +367,21 @@
             ],
             "details": "Add public evaluate(routineId, forecastBucket) calling R1 logic, save card if triggered. Implement full service method. Add unit tests: mock forecast overlap true/false, precip >=/< HEAVY, verify full card output matches PRD.",
             "status": "pending",
-            "testStrategy": "Unit test full flow: R1 triggers correctly, card structure exact, dedupeKey valid. Edge cases: no overlap, light rain, invalid windows."
+            "testStrategy": "Unit test full flow: R1 triggers correctly, card structure exact, dedupeKey valid. Edge cases: no overlap, light rain, invalid windows.",
+            "parentId": "undefined"
           }
         ]
       },
       {
-        "id": 6,
+        "id": "6",
         "title": "Build ForecastEvaluationJob with demo weather override",
         "description": "Create scheduled Serverpod job that evaluates rules every 60min and supports demo weather override",
         "details": "Implement ForecastEvaluationJob: for each user with location, fetch forecast (or override), load enabled routines, run RuleEngine, create/update SuggestionCards with dedupe logic, expire old cards. Add POST/DELETE /demo/weatherOverride endpoints. Cache forecast 30min. Batch users if >10.",
         "testStrategy": "Test job creates correct cards with mock forecast. Test demo override works. Test dedupe prevents spam. Verify expiration logic.",
         "priority": "high",
         "dependencies": [
-          2,
-          5
+          "2",
+          "5"
         ],
         "status": "pending",
         "subtasks": [
@@ -366,7 +392,8 @@
             "dependencies": [],
             "details": "Extend FutureCall, implement invoke method to query UserProfile with location, implement batching logic for >10 users, register in server.dart with pod.registerFutureCall(). Set scanInterval to support 60min cadence.",
             "status": "pending",
-            "testStrategy": "Test job triggers correctly via futureCallWithDelay, verify user batching works with mock data"
+            "testStrategy": "Test job triggers correctly via futureCallWithDelay, verify user batching works with mock data",
+            "parentId": "undefined"
           },
           {
             "id": 2,
@@ -377,7 +404,8 @@
             ],
             "details": "Create WeatherCache service using RedisCache or session.cache, implement getForecast(location) that checks demo override first then API, store with 30min expiration. Use UserProfile.locationLat/Lng.",
             "status": "pending",
-            "testStrategy": "Test cache stores/retrieves correctly, verify override bypasses API call"
+            "testStrategy": "Test cache stores/retrieves correctly, verify override bypasses API call",
+            "parentId": "undefined"
           },
           {
             "id": 3,
@@ -389,7 +417,8 @@
             ],
             "details": "Query Routine where enabled=true for userId, pass forecast to RuleEngine.evaluate(), upsert SuggestionCard with dedupe logic (check existing by dedupeKey+status within time window), set expiresAt.",
             "status": "pending",
-            "testStrategy": "Test RuleEngine produces correct cards, verify dedupe prevents duplicate cards"
+            "testStrategy": "Test RuleEngine produces correct cards, verify dedupe prevents duplicate cards",
+            "parentId": "undefined"
           },
           {
             "id": 4,
@@ -401,7 +430,8 @@
             ],
             "details": "Add delete where: status=EXPIRED and expiresAt < now(), or batch update status=EXPIRED. Run at start of job execution. Use database indexes on status+expiresAt for performance.",
             "status": "pending",
-            "testStrategy": "Test expiration removes old cards correctly, verify performance with 1000+ cards"
+            "testStrategy": "Test expiration removes old cards correctly, verify performance with 1000+ cards",
+            "parentId": "undefined"
           },
           {
             "id": 5,
@@ -412,20 +442,21 @@
             ],
             "details": "Create DemoWeatherEndpoint with POST(userId, forecastJson) to store override in cache/database, DELETE(userId) to remove. Use simple key-value store or UserProfile extension field. Generate client code.",
             "status": "pending",
-            "testStrategy": "Test POST sets override used by job, DELETE removes it, verify forecast job uses override"
+            "testStrategy": "Test POST sets override used by job, DELETE removes it, verify forecast job uses override",
+            "parentId": "undefined"
           }
         ]
       },
       {
-        "id": 7,
+        "id": "7",
         "title": "Implement action handling POST /suggestions/{id}/act",
         "description": "Create endpoint to handle card actions creating TimeBlocks and returning notification plan",
         "details": "For EARLIER: validate pace payload, compute duration (Slow:11min/km, Normal:8.5, Fast:6.5), set startAt=forecast.start-buffer(45min), endAt=startAt+duration, create TimeBlock(source=AI), return notificationPlan. For INDOOR: create 30min block. For SKIP: mark ACCEPTED. Update card status. Log ActionLog.",
         "testStrategy": "Test all 3 actions with exact PRD payloads. Verify TimeBlock timestamps correct. Test pace→duration formula matches spec (3km Normal=26min).",
         "priority": "high",
         "dependencies": [
-          2,
-          5
+          "2",
+          "5"
         ],
         "status": "pending",
         "subtasks": [
@@ -436,7 +467,8 @@
             "dependencies": [],
             "details": "Use @Route(path: 'suggestions/{id}/act') annotation. Extract suggestion ID from path. Parse body for 'action' (EARLIER/INDOOR/SKIP) and optional pace. Authenticate user and validate suggestion exists via Task 2 entities.",
             "status": "pending",
-            "testStrategy": "Test endpoint receives correct path param and JSON body. Verify 404 for non-existent suggestion ID."
+            "testStrategy": "Test endpoint receives correct path param and JSON body. Verify 404 for non-existent suggestion ID.",
+            "parentId": "undefined"
           },
           {
             "id": 2,
@@ -447,7 +479,8 @@
             ],
             "details": "Validate pace in ['Slow','Normal','Fast']. Compute duration = distance * rate (Slow:11/60 hr/km, Normal:8.5/60, Fast:6.5/60). Set startAt=forecast.start-buffer(45min), endAt=startAt+duration. Use forecast from SuggestionCard entity.",
             "status": "pending",
-            "testStrategy": "Test 3km Normal=25.5min duration. Verify startAt subtracts exactly 45min buffer. Test invalid pace returns 400."
+            "testStrategy": "Test 3km Normal=25.5min duration. Verify startAt subtracts exactly 45min buffer. Test invalid pace returns 400.",
+            "parentId": "undefined"
           },
           {
             "id": 3,
@@ -458,7 +491,8 @@
             ],
             "details": "INDOOR: endAt=forecast.start+30min, startAt=forecast.start. SKIP: update SuggestionCard.status='ACCEPTED', no TimeBlock. Both actions: create TimeBlock with userId, routineId from card. Use Serverpod session.db for transactions.",
             "status": "pending",
-            "testStrategy": "Verify INDOOR creates exactly 30min block. Test SKIP only updates status, no TimeBlock created."
+            "testStrategy": "Verify INDOOR creates exactly 30min block. Test SKIP only updates status, no TimeBlock created.",
+            "parentId": "undefined"
           },
           {
             "id": 4,
@@ -471,7 +505,8 @@
             ],
             "details": "Set status: EARLIER/INDOOR→'SCHEDULED', SKIP→'ACCEPTED'. Create ActionLog(action, timestamp, suggestionId). Compute notificationPlan array per PRD spec (depends on Task 9). Return 200 with {notificationPlan, updatedCard}.",
             "status": "pending",
-            "testStrategy": "Verify status updates correctly per action. Test ActionLog created with correct fields. Validate notificationPlan structure."
+            "testStrategy": "Verify status updates correctly per action. Test ActionLog created with correct fields. Validate notificationPlan structure.",
+            "parentId": "undefined"
           },
           {
             "id": 5,
@@ -485,21 +520,22 @@
             ],
             "details": "Validate: suggestion exists/not expired, user owns suggestion, action valid, pace valid for EARLIER. Return structured errors per Task 12 spec. Add @Route docs with request/response examples. Transaction rollback on any failure.",
             "status": "pending",
-            "testStrategy": "Test all PRD payloads succeed. Test invalid payloads return correct 400 errors. Test expired suggestion returns 409."
+            "testStrategy": "Test all PRD payloads succeed. Test invalid payloads return correct 400 errors. Test expired suggestion returns 409.",
+            "parentId": "undefined"
           }
         ]
       },
       {
-        "id": 8,
+        "id": "8",
         "title": "Build Plan screen with TimeBlock timeline",
         "description": "Create timeline view showing CRUD operations for TimeBlocks sorted by startAt",
         "details": "Fetch via GET /timeblocks. Display ListView sorted by startAt: title, start-end, source badge, edit/delete buttons. Sync changes immediately. Implement Serverpod CRUD endpoints. Add overlap warning (MVP: allow overlaps).",
         "testStrategy": "Test timeline sorts correctly. Verify CRUD operations sync with server. Test delete cancels associated notifications.",
         "priority": "medium",
         "dependencies": [
-          1,
-          2,
-          4
+          "1",
+          "2",
+          "4"
         ],
         "status": "pending",
         "subtasks": [
@@ -510,7 +546,8 @@
             "dependencies": [],
             "details": "Define endpoints: GET /timeblocks?userId=... returning list sorted by startAt. Implement POST/PUT/DELETE with validation for startAt < endAt. Add authentication and userId filtering. Ensure endpoints integrate with existing TimeBlock entity from Task 2.",
             "status": "pending",
-            "testStrategy": "Test GET returns sorted list. Verify POST creates valid TimeBlock. Test DELETE removes record and confirms no associated notifications remain."
+            "testStrategy": "Test GET returns sorted list. Verify POST creates valid TimeBlock. Test DELETE removes record and confirms no associated notifications remain.",
+            "parentId": "undefined"
           },
           {
             "id": 2,
@@ -521,7 +558,8 @@
             ],
             "details": "Use ListView.builder for performance. Each item shows: title (bold), startAt-endAt formatted (e.g., '10:00-11:30'), source badge (chip with enum text like 'AI'), positioned edit/delete Icons. Add AppBar with 'Plan' title and refresh pull-to-refresh.",
             "status": "pending",
-            "testStrategy": "Verify ListView renders mock data sorted correctly. Test badges show correct source enum. Confirm time formatting matches locale."
+            "testStrategy": "Verify ListView renders mock data sorted correctly. Test badges show correct source enum. Confirm time formatting matches locale.",
+            "parentId": "undefined"
           },
           {
             "id": 3,
@@ -533,7 +571,8 @@
             ],
             "details": "Use FutureBuilder or Riverpod for state management. Fetch on init and pull-to-refresh. Sort client-side by startAt if not server-sorted. Handle empty state: 'No timeblocks yet - add routines'. Show loading spinner and error retry button.",
             "status": "pending",
-            "testStrategy": "Test loads data correctly when API succeeds. Verify sorting by startAt ascending. Test empty and error states display properly."
+            "testStrategy": "Test loads data correctly when API succeeds. Verify sorting by startAt ascending. Test empty and error states display properly.",
+            "parentId": "undefined"
           },
           {
             "id": 4,
@@ -545,7 +584,8 @@
             ],
             "details": "Delete: Confirm dialog → DELETE API → remove from list optimistically → handle error rollback. Edit: Navigate to edit form → PUT API → update list item. Use snackbar for success/error. Refresh list after changes for sync.",
             "status": "pending",
-            "testStrategy": "Test delete removes item and syncs with server. Verify edit updates display immediately. Test error handling shows snackbar and rollbacks."
+            "testStrategy": "Test delete removes item and syncs with server. Verify edit updates display immediately. Test error handling shows snackbar and rollbacks.",
+            "parentId": "undefined"
           },
           {
             "id": 5,
@@ -556,21 +596,22 @@
             ],
             "details": "Client-side: When fetching list, check each pair for overlaps (endAt1 > startAt2 && endAt2 > startAt1). Add yellow warning badge/icon to overlapping blocks. No blocking - MVP allows creation. Log overlaps for future UX.",
             "status": "pending",
-            "testStrategy": "Test warning appears on overlapping blocks. Verify non-overlapping blocks show clean. Confirm overlaps don't prevent CRUD operations."
+            "testStrategy": "Test warning appears on overlapping blocks. Verify non-overlapping blocks show clean. Confirm overlaps don't prevent CRUD operations.",
+            "parentId": "undefined"
           }
         ]
       },
       {
-        "id": 9,
+        "id": "9",
         "title": "Implement local notifications with quiet/weekend modes",
         "description": "Add local notification scheduling with client-side quiet hours and weekend delay logic",
         "details": "Use flutter_local_notifications plugin. Request permissions on first use. Schedule from notificationPlan array. Implement client-side checks: suppress productivity during quietHours(22:00-07:00), delay weekend productivity until weekendDelayStartTime. Handle permission denied with in-app banner. Cancel on TimeBlock delete.",
         "testStrategy": "Test notification scheduling with mock times. Verify quiet mode suppression. Test weekend delay logic. Test permission flows.",
         "priority": "high",
         "dependencies": [
-          1,
-          4,
-          7
+          "1",
+          "4",
+          "7"
         ],
         "status": "pending",
         "subtasks": [
@@ -581,7 +622,8 @@
             "dependencies": [],
             "details": "Add flutter_local_notifications and timezone dependencies to pubspec.yaml. Initialize plugin in main.dart with AndroidInitializationSettings('@mipmap/ic_launcher') and DarwinInitializationSettings requesting alert/badge/sound permissions. Create requestPermission method called on first notification use[1][4][5].",
             "status": "pending",
-            "testStrategy": "Verify plugin initializes without errors. Test permission request dialog appears on first use and grants correctly."
+            "testStrategy": "Verify plugin initializes without errors. Test permission request dialog appears on first use and grants correctly.",
+            "parentId": "undefined"
           },
           {
             "id": 2,
@@ -592,7 +634,8 @@
             ],
             "details": "Create NotificationService singleton class with scheduleNotifications method. Use flutterLocalNotificationsPlugin.zonedSchedule for each plan item with TZDateTime, defining AndroidNotificationDetails channel for productivity notifications with high priority[1][2][4].",
             "status": "pending",
-            "testStrategy": "Mock notificationPlan array and verify scheduled notifications appear in system list with correct times."
+            "testStrategy": "Mock notificationPlan array and verify scheduled notifications appear in system list with correct times.",
+            "parentId": "undefined"
           },
           {
             "id": 3,
@@ -604,7 +647,8 @@
             ],
             "details": "Create isQuietHours function using DateTime.now() in user timezone from UserProfile. Check if current time is between 22:00-07:00 (next day if after midnight). Skip scheduling if true. Use shared_preferences to store user timezone[1].",
             "status": "pending",
-            "testStrategy": "Test suppression at 23:00, 02:00, 06:00, and verify notifications schedule normally at 08:00 and 21:00."
+            "testStrategy": "Test suppression at 23:00, 02:00, 06:00, and verify notifications schedule normally at 08:00 and 21:00.",
+            "parentId": "undefined"
           },
           {
             "id": 4,
@@ -617,7 +661,8 @@
             ],
             "details": "Create isWeekendAndBeforeDelay function checking if DateTime.now().weekday >=6 (Sat/Sun) and current time before weekendDelayStartTime from user settings. Store delay time in shared_preferences. Delay scheduling by calculating next valid time[1].",
             "status": "pending",
-            "testStrategy": "Test Friday 23:00 (schedule normally), Saturday 09:00 with delayStart 10:00 (suppress), Saturday 11:00 (schedule)."
+            "testStrategy": "Test Friday 23:00 (schedule normally), Saturday 09:00 with delayStart 10:00 (suppress), Saturday 11:00 (schedule).",
+            "parentId": "undefined"
           },
           {
             "id": 5,
@@ -628,21 +673,22 @@
             ],
             "details": "Check permissionStatus after request, show SnackBar or custom banner directing to settings if denied. Create cancelNotificationsForTimeBlock method using pendingNotificationRequests and cancel by id/tag when TimeBlock deleted. Integrate with existing delete flow[2][4].",
             "status": "pending",
-            "testStrategy": "Test banner appears on deny. Verify notifications cancel when TimeBlock deleted and don't reappear."
+            "testStrategy": "Test banner appears on deny. Verify notifications cancel when TimeBlock deleted and don't reappear.",
+            "parentId": "undefined"
           }
         ]
       },
       {
-        "id": 10,
+        "id": "10",
         "title": "Implement Settings screen with routines CRUD and modes",
         "description": "Build settings for routine management and mode toggles matching US1 acceptance criteria",
         "details": "CRUD routines via Serverpod endpoints (type WALK, distance 0-50km, window validation). Toggles: weekendMode, nightQuietMode. Settings: quiet hours, weekend delay time, heavy rain threshold. Verify routine enable/disable affects job evaluation.",
         "testStrategy": "Test routine CRUD validation (distance bounds, time window). Verify toggles persist in UserProfile. Test disabled routine doesn't generate cards.",
         "priority": "medium",
         "dependencies": [
-          1,
-          2,
-          3
+          "1",
+          "2",
+          "3"
         ],
         "status": "pending",
         "subtasks": [
@@ -653,7 +699,8 @@
             "dependencies": [],
             "details": "Use Flutter ListView.builder with dividers. Top section: Routine list with FAB for add. Middle: Switches for weekendMode, nightQuietMode. Bottom: Sliders/textfields for quiet hours (22:00-07:00), weekend delay time, heavy rain threshold (mm/h). Follow Material Design guidelines with clear labels and visual feedback.",
             "status": "pending",
-            "testStrategy": "Verify UI renders all sections correctly. Test toggle animations and slider interactions. Check empty routine list shows properly."
+            "testStrategy": "Verify UI renders all sections correctly. Test toggle animations and slider interactions. Check empty routine list shows properly.",
+            "parentId": "undefined"
           },
           {
             "id": 2,
@@ -664,7 +711,8 @@
             ],
             "details": "Integrate Serverpod client calls: GET /routines, POST /routines (type=WALK, distance double 0-50, window start/end), PUT /routines/{id}, DELETE /routines/{id}. Add form validation: distance bounds, valid time window. Show loading/spinner during API calls and error banners for failures.",
             "status": "pending",
-            "testStrategy": "Test CRUD with valid/invalid data: distance<0, >50km, invalid window. Verify API calls succeed and update local list."
+            "testStrategy": "Test CRUD with valid/invalid data: distance<0, >50km, invalid window. Verify API calls succeed and update local list.",
+            "parentId": "undefined"
           },
           {
             "id": 3,
@@ -676,7 +724,8 @@
             ],
             "details": "Add enabled boolean field to Routine entity (assumes Task 2 completed). Update PUT endpoint to toggle enabled flag. On disable, verify no new SuggestionCards generated for that routine (test via mock feed). Refresh routine list after toggle.",
             "status": "pending",
-            "testStrategy": "Toggle routine on/off, verify persistence in UserProfile/DB. Test disabled routine excluded from Today Feed cards."
+            "testStrategy": "Toggle routine on/off, verify persistence in UserProfile/DB. Test disabled routine excluded from Today Feed cards.",
+            "parentId": "undefined"
           },
           {
             "id": 4,
@@ -687,7 +736,8 @@
             ],
             "details": "Use Switch widgets for weekendMode, nightQuietMode. TextFields/Sliders for quietStart/quietEnd (TimeOfDay), weekendDelayMinutes (int), heavyRainThreshold (double mm/h). On change, call Serverpod PUT /user/profile to update fields immediately with visual feedback.",
             "status": "pending",
-            "testStrategy": "Change each setting, verify persists in UserProfile via GET /user/profile. Test invalid inputs rejected (e.g. quietEnd before quietStart)."
+            "testStrategy": "Change each setting, verify persists in UserProfile via GET /user/profile. Test invalid inputs rejected (e.g. quietEnd before quietStart).",
+            "parentId": "undefined"
           },
           {
             "id": 5,
@@ -700,20 +750,21 @@
             ],
             "details": "Hook toggles to local notification logic (Task 9 deps). Test end-to-end: disable routine → no cards in feed; enable weekendMode → delayed notifications. Add settings summary or preview showing current values on screen load.",
             "status": "pending",
-            "testStrategy": "Full integration test: Toggle modes, create routine, verify no cards/notifications when disabled/suppressed. Check all values load correctly on app restart."
+            "testStrategy": "Full integration test: Toggle modes, create routine, verify no cards/notifications when disabled/suppressed. Check all values load correctly on app restart.",
+            "parentId": "undefined"
           }
         ]
       },
       {
-        "id": 11,
+        "id": "11",
         "title": "Add Earlier action followup UI (pace selection)",
         "description": "Implement pace selection dialog triggered by Earlier action chip per US3",
         "details": "On Earlier tap, show bottom sheet with Slow/Normal/Fast chips + slider. Compute duration preview live. On selection, call POST /suggestions/{id}/act with {actionType:\"EARLIER\", payload:{pace:\"NORMAL\"}}. Show loading → success with updated feed.",
         "testStrategy": "Test dialog displays correctly. Verify payload sent matches selection. Test feed updates immediately after action.",
         "priority": "medium",
         "dependencies": [
-          4,
-          7
+          "4",
+          "7"
         ],
         "status": "pending",
         "subtasks": [
@@ -724,7 +775,8 @@
             "dependencies": [],
             "details": "Locate SuggestionCard widget with Earlier chip. Add GestureDetector or InkWell onTap that shows ModalBottomSheet with pace selection UI. Pass suggestion.id to bottom sheet for API use. Ensure handler checks if suggestion.status allows action.",
             "status": "pending",
-            "testStrategy": "Test tap opens bottom sheet. Verify suggestion.id passed correctly. Test disabled state doesn't trigger."
+            "testStrategy": "Test tap opens bottom sheet. Verify suggestion.id passed correctly. Test disabled state doesn't trigger.",
+            "parentId": "undefined"
           },
           {
             "id": 2,
@@ -735,7 +787,8 @@
             ],
             "details": "Use showModalBottomSheet with custom PaceSelectionSheet widget. Include 3 selectable chips (Slow/Normal/Fast) with active states. Add Slider widget below chips (min=0.5x, max=1.5x pace). Display live duration preview text below slider. Style per app theme with proper spacing.",
             "status": "pending",
-            "testStrategy": "Verify UI renders correctly on different screen sizes. Test chip selection highlights. Test slider drag updates value smoothly."
+            "testStrategy": "Verify UI renders correctly on different screen sizes. Test chip selection highlights. Test slider drag updates value smoothly.",
+            "parentId": "undefined"
           },
           {
             "id": 3,
@@ -746,7 +799,8 @@
             ],
             "details": "Use ValueNotifier or ValueListenableBuilder for slider value changes. Map slider position to pace multiplier (0.5-1.5). Calculate newDuration = originalDuration * multiplier. Format as 'X min Y sec' and display prominently. Use original routine duration from suggestion context JSON.",
             "status": "pending",
-            "testStrategy": "Test preview updates instantly on slider drag. Verify calculations: 30min at 0.5x=15min, 1.0x=30min, 1.5x=45min. Test chip selection syncs slider."
+            "testStrategy": "Test preview updates instantly on slider drag. Verify calculations: 30min at 0.5x=15min, 1.0x=30min, 1.5x=45min. Test chip selection syncs slider.",
+            "parentId": "undefined"
           },
           {
             "id": 4,
@@ -757,7 +811,8 @@
             ],
             "details": "Add confirm button in bottom sheet. On press, show loading overlay, call POST with {actionType:'EARLIER', payload:{pace:selectedPace}}. Map slider to pace:'SLOW'|'NORMAL'|'FAST'. On success, show success snackbar, refresh parent feed, pop bottom sheet. Handle errors with retry/user feedback.",
             "status": "pending",
-            "testStrategy": "Mock API: verify correct payload structure and suggestion.id. Test loading spinner shows. Test error handling displays message. Verify feed refresh triggered."
+            "testStrategy": "Mock API: verify correct payload structure and suggestion.id. Test loading spinner shows. Test error handling displays message. Verify feed refresh triggered.",
+            "parentId": "undefined"
           },
           {
             "id": 5,
@@ -768,22 +823,23 @@
             ],
             "details": "After successful API response, show SnackBar 'Moved Earlier by X min!' using computed duration. Call parent widget's refreshFeed() or setState to reload SuggestionCard list from API/cache. Update UI to reflect acted suggestion (status=ACTED, hide Earlier chip). Ensure smooth animation transitions.",
             "status": "pending",
-            "testStrategy": "Test SnackBar displays correct message. Verify feed reloads without full page refresh. Test acted suggestion UI updates (chip disappears). Test multiple actions don't duplicate calls."
+            "testStrategy": "Test SnackBar displays correct message. Verify feed reloads without full page refresh. Test acted suggestion UI updates (chip disappears). Test multiple actions don't duplicate calls.",
+            "parentId": "undefined"
           }
         ]
       },
       {
-        "id": 12,
+        "id": "12",
         "title": "Implement error handling, offline queueing, and edge cases",
         "description": "Add comprehensive error handling and offline support per PRD edge cases section",
         "details": "Implement all PRD error codes (400/401/404/409/500). Queue actions locally when offline using shared_preferences+hive, sync on reconnect. Add banners: no location, notification permission denied. Handle timezone changes, quiet hours midnight wrap, card expiration while viewing.",
         "testStrategy": "Test all error scenarios return correct HTTP codes. Test offline queue syncs correctly. Test edge cases: no location, expired cards, timezone change.",
         "priority": "medium",
         "dependencies": [
-          3,
-          4,
-          7,
-          9
+          "3",
+          "4",
+          "7",
+          "9"
         ],
         "status": "pending",
         "subtasks": [
@@ -794,7 +850,8 @@
             "dependencies": [],
             "details": "Use Dio interceptor or http client wrapper. Map 400=bad request, 401=auth expired→relogin, 404=not found→retry fetch, 409=conflict→show duplicate warning, 500=server error→retry with exponential backoff. Log errors with user context (task ID 12).",
             "status": "pending",
-            "testStrategy": "Mock server responses for each code. Verify correct UI banners/messages display without crashes."
+            "testStrategy": "Mock server responses for each code. Verify correct UI banners/messages display without crashes.",
+            "parentId": "undefined"
           },
           {
             "id": 2,
@@ -805,7 +862,8 @@
             ],
             "details": "Create ActionQueueService. Store pending actions in Hive box with fields: actionType(EARLIER/INDOOR/SKIP), cardId, timestamp, payload. Check connectivity on app resume/feed refresh. Retry failed syncs with exponential backoff up to 3 attempts. Depends on Task 7 action endpoint.",
             "status": "pending",
-            "testStrategy": "Test queueing during airplane mode. Verify sync on reconnect matches online behavior. Test failure recovery."
+            "testStrategy": "Test queueing during airplane mode. Verify sync on reconnect matches online behavior. Test failure recovery.",
+            "parentId": "undefined"
           },
           {
             "id": 3,
@@ -816,7 +874,8 @@
             ],
             "details": "Use fluttertoast or custom Banner widget above ListView. No location→'Enable location for personalized suggestions' with settings link. Notification denied→'Enable notifications for reminders' with permission request button. Persist via shared_preferences until resolved. Integrate with Task 4 feed UI and Task 9 notifications.",
             "status": "pending",
-            "testStrategy": "Test banners appear correctly when permissions denied. Verify tap actions navigate to settings/permission dialogs."
+            "testStrategy": "Test banners appear correctly when permissions denied. Verify tap actions navigate to settings/permission dialogs.",
+            "parentId": "undefined"
           },
           {
             "id": 4,
@@ -828,7 +887,8 @@
             ],
             "details": "Listen to timezone changes via device_info_plus or clock package. On change: clear notification queue, refetch /today/feed. For quiet hours: use DateTime.isAfter/isBefore with proper day boundary logic, integrate with Task 9 quiet mode suppression. Store last known timezone in shared_preferences.",
             "status": "pending",
-            "testStrategy": "Mock timezone changes. Test quiet hours suppression across midnight. Verify feed refresh on timezone shift."
+            "testStrategy": "Mock timezone changes. Test quiet hours suppression across midnight. Verify feed refresh on timezone shift.",
+            "parentId": "undefined"
           },
           {
             "id": 5,
@@ -839,15 +899,20 @@
             ],
             "details": "In Today Feed ListView.builder, check card.expiresAt vs current time on build/refresh. Show 'Expired' status indicator, disable action chips. Queue expiration status update for offline sync via ActionQueueService. Handle gracefully if offline using cached expiration time. Update UI per Task 4 card anatomy.",
             "status": "pending",
-            "testStrategy": "Test cards expire mid-session. Verify UI updates correctly online/offline. Test expiration syncs on reconnect."
+            "testStrategy": "Test cards expire mid-session. Verify UI updates correctly online/offline. Test expiration syncs on reconnect.",
+            "parentId": "undefined"
           }
         ]
       }
     ],
     "metadata": {
-      "created": "2026-01-16T03:41:52.523Z",
-      "updated": "2026-01-16T03:41:52.523Z",
-      "description": "Tasks for master context"
+      "version": "1.0.0",
+      "lastModified": "2026-01-16T04:41:57.785Z",
+      "taskCount": 12,
+      "completedCount": 1,
+      "tags": [
+        "master"
+      ]
     }
   }
 }
