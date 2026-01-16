@@ -1,0 +1,27 @@
+# ActionLog entity matching PRD Section 12.1
+# Logs user actions on suggestion cards
+
+class: ActionLog
+table: action_log
+
+fields:
+  ### Unique identifier (auto-generated)
+  id: int?
+  
+  ### User ID (foreign key to user)
+  userId: String
+  
+  ### Suggestion card ID (foreign key to SuggestionCard)
+  suggestionId: int?
+  
+  ### Action type enum: EARLIER | INDOOR | SKIP | DISMISS
+  actionType: String
+  
+  ### Payload as JSON string
+  # if EARLIER: { pace: "NORMAL", computedStartAt, computedEndAt }
+  # if INDOOR: { minutes: 30 } or { stepTarget: 4000 } (stretch)
+  payload: String?
+  
+  ### Timestamp when action was logged
+  createdAt: DateTime?
+

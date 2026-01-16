@@ -1,0 +1,39 @@
+# SuggestionCard entity matching PRD Section 12.1
+# Represents negotiation cards shown in Today Feed
+
+class: SuggestionCard
+table: suggestion_card
+
+fields:
+  ### Unique identifier (auto-generated)
+  id: int?
+  
+  ### User ID (foreign key to user)
+  userId: String
+  
+  ### Timestamp when card was created
+  createdAt: DateTime?
+  
+  ### Card type enum:
+  # WEATHER_WALK_NEGOTIATION
+  # HOT_DAY_HYDRATE (optional)
+  type: String
+  
+  ### Human-readable title for the card
+  # e.g., "Heavy rain overlaps your walk"
+  title: String?
+  
+  ### Context as JSON string
+  # e.g. { routineId, routineSnapshot, forecastWindow, severity }
+  context: String?
+  
+  ### Status enum: OPEN | ACCEPTED | DISMISSED | EXPIRED
+  status: String
+  
+  ### Deduplication key
+  # Format: userId + cardType + routineId + forecastWindowBucket(date/hour)
+  dedupeKey: String?
+  
+  ### Expiration timestamp (optional)
+  expiresAt: DateTime?
+

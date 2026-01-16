@@ -1,0 +1,37 @@
+# Routine entity matching PRD Section 12.1
+# Stores user routines with type enum and JSON params
+
+class: Routine
+table: routine
+
+fields:
+  ### Unique identifier (auto-generated)
+  id: int?
+  
+  ### User ID (foreign key to user)
+  userId: String
+  
+  ### Routine type enum: WALK | HYDRATE | PILLS
+  type: String
+  
+  ### Default window start time in HH:mm format
+  defaultWindowStart: String?
+  
+  ### Default window end time in HH:mm format
+  defaultWindowEnd: String?
+  
+  ### Parameters as JSON string
+  # WALK: { distanceKm: number }
+  # HYDRATE: { everyMins: number }
+  # PILLS: { name: string, dosage?: string, times?: [...] }
+  params: String?
+  
+  ### Whether routine is enabled
+  enabled: bool?
+  
+  ### Timestamp when record was created
+  createdAt: DateTime?
+  
+  ### Timestamp when record was last updated
+  updatedAt: DateTime?
+

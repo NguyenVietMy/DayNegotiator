@@ -1,0 +1,54 @@
+# UserProfile entity matching PRD Section 12.1
+# Stores user profile data including timezone, location, and mode preferences
+
+class: UserProfile
+table: user_profile
+
+fields:
+  ### Unique identifier (auto-generated)
+  id: int?
+  
+  ### User ID from authentication system
+  userId: String
+  
+  ### IANA timezone string (required)
+  timezone: String
+  
+  ### Wake time in HH:mm format
+  wakeTime: String?
+  
+  ### Sleep time in HH:mm format
+  sleepTime: String?
+  
+  ### Weekend mode enabled flag
+  weekendModeEnabled: bool?
+  
+  ### Night quiet mode enabled flag
+  nightQuietEnabled: bool?
+  
+  ### Weekend delay start time in HH:mm format (default "10:00")
+  weekendDelayStartTime: String?
+  
+  ### Quiet hours start in HH:mm format (default "22:00")
+  quietHoursStart: String?
+  
+  ### Quiet hours end in HH:mm format (default "07:00")
+  quietHoursEnd: String?
+  
+  ### Location latitude (nullable)
+  locationLat: double?
+  
+  ### Location longitude (nullable)
+  locationLng: double?
+  
+  ### Location city name (nullable)
+  locationCity: String?
+  
+  ### Demo mode enabled flag (for weather override)
+  demoModeEnabled: bool?
+  
+  ### Timestamp when record was created
+  createdAt: DateTime?
+  
+  ### Timestamp when record was last updated
+  updatedAt: DateTime?

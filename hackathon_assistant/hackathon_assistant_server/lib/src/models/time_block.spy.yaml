@@ -1,0 +1,38 @@
+# TimeBlock entity matching PRD Section 12.1
+# Represents scheduled time blocks in the user's plan
+
+class: TimeBlock
+table: time_block
+
+fields:
+  ### Unique identifier (auto-generated)
+  id: int?
+  
+  ### User ID (foreign key to user)
+  userId: String
+  
+  ### Start timestamp with timezone normalization
+  startAt: DateTime
+  
+  ### End timestamp
+  endAt: DateTime
+  
+  ### Title/description of the time block
+  title: String
+  
+  ### Source enum: ROUTINE | USER | AI
+  source: String
+  
+  ### Metadata as JSON string (optional)
+  # { routineId, suggestionId, pace, distanceKm }
+  metadata: String?
+  
+  ### Tracks if local notification was scheduled
+  reminderScheduled: bool?
+  
+  ### Timestamp when record was created
+  createdAt: DateTime?
+  
+  ### Timestamp when record was last updated
+  updatedAt: DateTime?
+
