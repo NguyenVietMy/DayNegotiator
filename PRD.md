@@ -166,43 +166,67 @@ Progress board (% complete)
 As a user, I set a walk routine (distance + default time window).
 Acceptance criteria
 
-Routine saved server-side via Serverpod
+Routine saved server-side via Serverpod (verified via GET /routines returns the routine)
 
-Routine visible/editable in Settings
+Routine visible/editable in Settings screen
+
+Routine can be enabled/disabled via toggle
+
+Time window validation: start < end, both in HH:mm format
+
+Distance must be > 0 and <= 50 km (reasonable upper bound)
 
 US2 — Receive weather-based negotiation card
 
-As a user, I see “Heavy rain overlaps your walk window. Move it?”
+As a user, I see "Heavy rain overlaps your walk window. Move it?"
 Acceptance criteria
 
-Card appears in Today Feed when overlap condition is true
+Card appears in Today Feed when overlap condition is true (within 5 seconds of job execution)
 
-Card has action chips: Earlier / Indoor / Skip
+Card has action chips: Earlier / Indoor / Skip (all three visible and tappable)
+
+Card shows context: forecast window time range and routine details
+
+Card status is OPEN when first displayed
+
+Card does not duplicate if same condition persists (dedupe logic works)
 
 US3 — Earlier option creates a time block
 
-As a user, if I choose “Earlier,” the app asks pace and auto-schedules a time block.
+As a user, if I choose "Earlier," the app asks pace and auto-schedules a time block.
 Acceptance criteria
 
-Pace selection produces a computed duration
+Pace selection (Slow/Normal/Fast) produces a computed duration using exact formula
 
-TimeBlock is created and appears in Plan
+TimeBlock is created server-side and appears in Plan view within 2 seconds
 
-A reminder is scheduled locally
+TimeBlock has correct startAt and endAt (endAt = startAt + computed duration)
+
+A reminder is scheduled locally (verified via notification permission and scheduled notification)
+
+Card status updates to ACCEPTED after action
 
 US4 — Night quiet mode reduces spam
 
-As a user, the app doesn’t spam productivity alerts at night.
+As a user, the app doesn't spam productivity alerts at night.
 Acceptance criteria
 
-Alerts classified as productivity are not scheduled or are delayed during quiet window
+Alerts classified as productivity are not scheduled during quiet window (22:00-07:00)
+
+Alerts are delayed until next allowed time (after quietHoursEnd)
+
+Urgent notifications (if implemented) bypass quiet mode
 
 US5 — Weekend chill-mode delays productivity nudges
 
 As a user, weekend mode delays productivity nudges until later.
 Acceptance criteria
 
-On Sat/Sun, productivity nudges appear later (configurable)
+On Sat/Sun, productivity nudges appear after weekendDelayStartTime (default 10:00)
+
+Health reminders (if implemented) are not delayed
+
+Mode can be toggled on/off in Settings
 
 9. UX / Screens (Preserved + technical details)
    Screen 1 — Onboarding
@@ -405,7 +429,7 @@ weekendModeEnabled (bool)
 
 nightQuietEnabled (bool)
 
-weekendDelayStartTime (HH:mm, optional)
+weekendDelayStartTime (HH:mm, optional; default "10:00")
 
 quietHoursStart / quietHoursEnd (HH:mm, optional; default 22:00–07:00)
 
@@ -414,6 +438,8 @@ locationLat (double, nullable)
 locationLng (double, nullable)
 
 locationCity (string, nullable)
+
+demoModeEnabled (bool, default false) — enables demo weather override
 
 createdAt, updatedAt
 
@@ -463,6 +489,8 @@ source enum: ROUTINE | USER | AI
 
 metadata JSON (optional): { routineId, suggestionId, pace, distanceKm }
 
+reminderScheduled (bool, default false) — tracks if local notification was scheduled
+
 createdAt, updatedAt
 
 Constraints:
@@ -484,6 +512,8 @@ type enum:
 WEATHER_WALK_NEGOTIATION
 
 HOT_DAY_HYDRATE (optional)
+
+title (string) — human-readable title for the card (e.g., "Heavy rain overlaps your walk")
 
 context JSON:
 
@@ -569,6 +599,10 @@ Response:
 
 14.2 GET /today/feed
 
+Query parameters (optional):
+
+- date (ISO 8601 date string, default: today in user's timezone)
+
 Response:
 
 {
@@ -591,9 +625,11 @@ Response:
 }
 ],
 "timeBlocks": [
-{ "id": "tb1", "title": "Walk 3km", "startAt": "...", "endAt": "...", "source": "AI" }
+{ "id": "tb1", "title": "Walk 3km", "startAt": "...", "endAt": "...", "source": "AI", "reminderScheduled": true }
 ]
 }
+
+Note: timeBlocks are filtered to only include blocks where startAt falls on the requested date (in user's timezone). Cards are filtered to status = OPEN or ACCEPTED, and not expired.
 
 14.3 POST /suggestions/{id}/act
 
@@ -644,15 +680,53 @@ CRUD time blocks
 
 POST /demo/weatherOverride
 
+Request: { "precip": "HEAVY" | "MODERATE" | "LIGHT" | "NONE", "start": "2026-01-16T16:00:00Z", "end": "2026-01-16T18:00:00Z" }
+
+Response: { "success": true, "overrideActive": true }
+
 DELETE /demo/weatherOverride
+
+Response: { "success": true, "overrideActive": false }
+
+14.7 Error Handling
+
+All endpoints return standard error responses:
+
+400 Bad Request: Invalid input (e.g., invalid time format, negative distance)
+
+401 Unauthorized: Missing or invalid authentication
+
+404 Not Found: Resource doesn't exist (e.g., suggestion card ID not found)
+
+500 Internal Server Error: Server-side error (log details, return generic message to client)
+
+Specific error cases:
+
+POST /profile/setup: Returns 400 if timezone invalid, time window invalid (start >= end), or location out of bounds.
+
+GET /today/feed: Returns 200 with empty arrays if no cards/blocks (not an error).
+
+POST /suggestions/{id}/act: Returns 404 if card not found, 400 if actionType invalid or payload missing required fields, 409 if card already ACCEPTED/DISMISSED.
+
+POST /routines: Returns 400 if routine type invalid, time window invalid, or distance out of range.
+
+Weather API errors: Job logs error, continues with next user. If all users fail, job completes with error log (doesn't crash server).
 
 15. Client Notifications Strategy (Preserved + implementation detail)
 
 MVP: Local notifications (no FCM complexity).
 
-Server returns a “notification plan” (timestamps + content).
+Server returns a "notification plan" (timestamps + content).
 
 Client schedules locally.
+
+Notification permission handling:
+
+On first notification attempt, request permission from user.
+
+If permission denied: show in-app banner "Enable notifications in Settings to receive reminders" and continue without scheduling.
+
+If permission granted: schedule all notifications from notificationPlan.
 
 Quiet mode checks can happen client-side:
 
@@ -660,19 +734,30 @@ If in quiet hours → schedule for next allowed time (or suppress).
 
 Weekend delay: same idea.
 
+Notification cancellation:
+
+If user deletes a TimeBlock, cancel associated notification (if scheduled).
+
+If user dismisses a card before accepting, no notification is scheduled.
+
+If notification fires but TimeBlock was deleted, handle gracefully (no-op or show "This reminder is no longer valid").
+
 16. Computation Details (Walk scheduling)
     16.1 Pace → duration mapping (simple & deterministic)
 
-For hackathon:
+For hackathon, use exact midpoint values:
 
-Slow: 10–12 min/km
+Slow: 11 min/km (midpoint of 10–12)
 
-Normal: 8–9 min/km
+Normal: 8.5 min/km (midpoint of 8–9)
 
-Fast: 6–7 min/km
+Fast: 6.5 min/km (midpoint of 6–7)
 
-DurationMinutes = distanceKm \* paceMinPerKm
+DurationMinutes = distanceKm \* paceMinPerKm (rounded to nearest minute)
+
 Block end = start + duration
+
+Example: 3km walk at Normal pace = 3 \* 8.5 = 25.5 minutes → 26 minutes duration
 
 16.2 Choosing “Earlier” start time
 
@@ -696,21 +781,77 @@ If user dismisses a card, don’t regenerate the same dedupeKey for X hours.
 
 18. Edge Cases & Failure Modes (Hackathon-practical)
 
-No location → show banner “Set location for weather automation” + allow demo mode.
+No location → show banner "Set location for weather automation" + allow demo mode.
 
-Weather API failure → fall back to last known forecast or demo override.
+Weather API failure → fall back to last known forecast (cached for 6 hours) or demo override. Log error but don't crash job.
 
-User time zone changes → store timezone and normalize server timestamps.
+Weather API timeout → retry once after 5 seconds, then fall back to cached/demo.
 
-Quiet hours wrap across midnight (22:00–07:00) → handle properly.
+User time zone changes → store timezone and normalize server timestamps. Re-evaluate rules when timezone changes.
 
-Multiple routines overlapping → card generation per routine with dedupe.
+Quiet hours wrap across midnight (22:00–07:00) → handle properly using time comparison logic that accounts for day rollover.
 
-19. Minimal Security / Privacy (enough for hackathon)
+Multiple routines overlapping → card generation per routine with dedupe. Each routine gets its own card if conditions match.
+
+Multiple walk routines with same weather conflict → generate separate cards for each routine (dedupe by routineId).
+
+Forecast changes after card is shown → update existing card context if still OPEN, don't create duplicate.
+
+User offline when action is taken → queue action locally, sync when online. Show "Syncing..." indicator.
+
+User accepts "Earlier" but no time available before rain → fall back to "Indoor" or show error "No time available, try Indoor or Skip".
+
+Notification permission denied → continue app functionality, show in-app reminders instead of system notifications.
+
+Card expires while user is viewing it → mark as EXPIRED, remove from feed on next refresh.
+
+User has no routines → show empty state "Add a routine to get started" with link to Settings.
+
+All cards dismissed → show empty state "No suggestions right now. Check back later!"
+
+TimeBlock edit conflicts with another block → MVP: allow overlap, show both. Stretch: warn user.
+
+Server job fails mid-execution → log error, continue with next user. Don't block entire job.
+
+19. Security / Privacy (enough for hackathon)
+
+Authentication:
+
+Serverpod authentication required for all endpoints (userId from session).
+
+No anonymous access to user data.
+
+Data storage:
 
 Store only what you need: location (lat/lng) + routines.
 
+Location data is user-specific and not shared.
+
 No sensitive health claims; pills reminder is just scheduling, no medical advice.
+
+Data retention:
+
+User can delete their profile (cascades to routines, time blocks, cards, action logs).
+
+No automatic data expiration for MVP (hackathon scope).
+
+Privacy:
+
+Location is stored server-side, not shared with third parties (except weather API for forecast).
+
+Weather API calls use location only for forecast, not stored by weather provider (check provider TOS).
+
+No analytics or tracking beyond what's needed for app functionality.
+
+API security:
+
+All endpoints require authenticated session.
+
+Input validation on all user inputs (time windows, distances, etc.).
+
+SQL injection protection via Serverpod ORM.
+
+Error messages don't leak sensitive information.
 
 20. Hackathon 3-Min Demo Script (Preserved + more explicit)
 
@@ -736,29 +877,37 @@ Final slide: architecture (Flutter UI + Serverpod job + DB + rules + action exec
 21. Implementation Plan / Milestones (Preserved + role split)
     Milestone 1 (Day 1)
 
-Flutter screens skeleton
+Flutter screens skeleton (Onboarding, Today Feed, Plan, Settings)
 
-Serverpod entities + migrations
+Serverpod entities + migrations (UserProfile, Routine, TimeBlock, SuggestionCard, ActionLog)
 
-Routine CRUD + TimeBlock CRUD
+Routine CRUD + TimeBlock CRUD endpoints
+
+Basic authentication setup
 
 Milestone 2 (Day 2)
 
 Rule engine service (server-side)
 
-Suggestion generation + dedupe
+Suggestion generation + dedupe logic
 
-Today Feed endpoint
+Today Feed endpoint (GET /today/feed)
 
-Action endpoint creates blocks + logs actions
+Action endpoint creates blocks + logs actions (POST /suggestions/{id}/act)
+
+Scheduled job skeleton (ForecastEvaluationJob, runs every 60 minutes)
 
 Milestone 3 (Day 3)
 
-Weather integration OR demo override
+Weather integration OR demo override (POST /demo/weatherOverride)
 
-Local notifications scheduling
+Local notifications scheduling (with permission handling)
 
 Demo polish (copy, animations, clean transitions)
+
+Error handling and edge cases
+
+Testing (basic unit tests for rule engine, integration tests for endpoints)
 
 Stretch
 
@@ -767,3 +916,67 @@ Calendar read-only
 GitHub streak
 
 Steps/calories rough
+
+22. Testing Strategy
+
+Unit tests:
+
+Rule engine logic (R1-R4 rules with mock forecast data)
+
+Pace calculation (verify exact formulas)
+
+Deduplication logic (test dedupe key generation and matching)
+
+Time zone handling (test quiet hours wrap, weekend detection)
+
+Integration tests:
+
+API endpoints (POST /profile/setup, GET /today/feed, POST /suggestions/{id}/act)
+
+Scheduled job (mock weather API, verify card generation)
+
+Database operations (CRUD for all entities)
+
+E2E tests (optional for hackathon):
+
+Full flow: create routine → receive card → accept action → verify time block created
+
+Notification scheduling (mock notification system)
+
+Performance targets (hackathon-appropriate):
+
+Feed load: < 500ms (with < 10 cards, < 20 time blocks)
+
+Action execution: < 200ms (create time block + log action)
+
+Job execution: < 5 seconds per user (with weather API call)
+
+23. Performance Considerations
+
+Database:
+
+Index on userId for all user-scoped tables (UserProfile, Routine, TimeBlock, SuggestionCard, ActionLog).
+
+Index on dedupeKey for SuggestionCard (for dedupe lookups).
+
+Index on startAt for TimeBlock (for date filtering in feed).
+
+Index on status + expiresAt for SuggestionCard (for feed queries).
+
+Caching:
+
+Cache weather forecast for 30 minutes (avoid repeated API calls in same job run).
+
+Cache user profile in memory during job execution (if processing multiple users).
+
+API:
+
+Limit feed response size (max 50 cards, max 100 time blocks per day).
+
+Paginate if needed (stretch feature).
+
+Job scheduling:
+
+Run ForecastEvaluationJob every 60 minutes (not 30, to reduce API calls).
+
+Process users in batches (if > 10 users, process 10 at a time with 1 second delay between batches).
