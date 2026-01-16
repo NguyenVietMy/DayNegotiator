@@ -36,3 +36,9 @@ fields:
   ### Timestamp when record was last updated
   updatedAt: DateTime?
 
+indexes:
+  time_block_userId_idx:
+    fields: userId
+  time_block_startAt_idx:
+    fields: startAt
+

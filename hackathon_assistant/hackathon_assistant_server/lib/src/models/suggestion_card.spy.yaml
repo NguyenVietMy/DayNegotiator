@@ -37,3 +37,15 @@ fields:
   ### Expiration timestamp (optional)
   expiresAt: DateTime?
 
+indexes:
+  suggestion_card_userId_idx:
+    fields: userId
+  suggestion_card_dedupeKey_idx:
+    fields: dedupeKey
+  suggestion_card_status_idx:
+    fields: status
+  suggestion_card_expiresAt_idx:
+    fields: expiresAt
+  suggestion_card_status_expiresAt_idx:
+    fields: status, expiresAt
+

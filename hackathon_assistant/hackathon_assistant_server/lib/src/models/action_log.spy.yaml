@@ -25,3 +25,9 @@ fields:
   ### Timestamp when action was logged
   createdAt: DateTime?
 
+indexes:
+  action_log_userId_idx:
+    fields: userId
+  action_log_suggestionId_idx:
+    fields: suggestionId
+

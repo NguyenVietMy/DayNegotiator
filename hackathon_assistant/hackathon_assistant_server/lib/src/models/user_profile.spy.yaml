@@ -52,3 +52,7 @@ fields:
   
   ### Timestamp when record was last updated
   updatedAt: DateTime?
+
+indexes:
+  user_profile_userId_idx:
+    fields: userId

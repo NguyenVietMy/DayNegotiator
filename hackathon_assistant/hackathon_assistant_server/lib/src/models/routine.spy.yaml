@@ -35,3 +35,7 @@ fields:
   ### Timestamp when record was last updated
   updatedAt: DateTime?
 
+indexes:
+  routine_userId_idx:
+    fields: userId
+
