@@ -1,0 +1,44 @@
+services:
+  # Development services
+  postgres:
+    image: pgvector/pgvector:pg16
+    ports:
+      - "8090:5432"
+    environment:
+      POSTGRES_USER: postgres
+      POSTGRES_DB: hackathon_assistant
+      POSTGRES_PASSWORD: "h9z2QCkrrQQiY04YkLnr2vV7_QpSE95e"
+    volumes:
+      - hackathon_assistant_data:/var/lib/postgresql/data
+
+  redis:
+    image: redis:6.2.6
+    ports:
+      - "8091:6379"
+    command: redis-server --requirepass "kM2QOAd9XSIaIkFIsT7yORhVq4YEW45e"
+    environment:
+      - REDIS_REPLICATION_MODE=master
+
+  # Test services
+  postgres_test:
+    image: pgvector/pgvector:pg16
+    ports:
+      - "9090:5432"
+    environment:
+      POSTGRES_USER: postgres
+      POSTGRES_DB: hackathon_assistant_test
+      POSTGRES_PASSWORD: "rNOugOMNoc_z72l4odK7modjmvNEqk7d"
+    volumes:
+      - hackathon_assistant_test_data:/var/lib/postgresql/data
+
+  redis_test:
+    image: redis:6.2.6
+    ports:
+      - "9091:6379"
+    command: redis-server --requirepass "fUlCEwXvBoc1uwPfM9i6rqM--oRAnhdN"
+    environment:
+      - REDIS_REPLICATION_MODE=master
+
+volumes:
+  hackathon_assistant_data:
+  hackathon_assistant_test_data:
