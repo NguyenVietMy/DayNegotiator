@@ -1,8 +1,10 @@
+import 'dart:io';
 import 'package:hackathon_assistant_client/hackathon_assistant_client.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:serverpod_flutter/serverpod_flutter.dart';
 import 'package:serverpod_auth_idp_flutter/serverpod_auth_idp_flutter.dart';
+import 'package:go_router/go_router.dart';
 
 import 'core/routes/router.dart';
 import 'core/providers/serverpod_client_provider.dart';
@@ -15,26 +17,43 @@ import 'core/providers/serverpod_client_provider.dart';
 late final Client client;
 
 late String serverUrl;
+late final GoRouter appRouter;
+
+/// Gets the server URL, handling platform-specific requirements
+Future<String> _getServerUrl() async {
+  // Check if SERVER_URL is provided via dart-define
+  const envServerUrl = String.fromEnvironment('SERVER_URL');
+  if (envServerUrl.isNotEmpty) {
+    return envServerUrl;
+  }
+
+  // For Android emulator, use 10.0.2.2 instead of localhost
+  // For iOS simulator, localhost works fine
+  // For physical devices, you need to use your computer's IP address
+  String host = 'localhost';
+  if (Platform.isAndroid) {
+    // Check if running on emulator (this is a simple check)
+    // In production, you might want more sophisticated detection
+    host = '10.0.2.2'; // Android emulator special IP for host machine
+  }
+
+  return 'http://$host:8080';
+}
 
 void main() async {
   WidgetsFlutterBinding.ensureInitialized();
 
-  // When you are running the app on a physical device, you need to set the
-  // server URL to the IP address of your computer. You can find the IP
-  // address by running `ipconfig` on Windows or `ifconfig` on Mac/Linux.
-  //
-  // You can set the variable when running or building your app like this:
-  // E.g. `flutter run --dart-define=SERVER_URL=https://api.example.com/`.
-  //
-  // Otherwise, the server URL is fetched from the assets/config.json file or
-  // defaults to http://$localhost:8080/ if not found.
-  serverUrl = await getServerUrl();
+  // Get server URL with platform-specific handling
+  serverUrl = await _getServerUrl();
 
   client = Client(serverUrl)
     ..connectivityMonitor = FlutterConnectivityMonitor()
     ..authSessionManager = FlutterAuthSessionManager();
 
   client.auth.initialize();
+
+  // Create router after client is initialized
+  appRouter = createAppRouter();
 
   runApp(
     ProviderScope(

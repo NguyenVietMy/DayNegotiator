@@ -298,10 +298,20 @@ class _OnboardingScreenState extends ConsumerState<OnboardingScreen>
       }
     } catch (e) {
       if (mounted) {
+        String errorMessage = 'Failed to setup profile';
+        if (e.toString().contains('Connection refused') ||
+            e.toString().contains('SocketException')) {
+          errorMessage =
+              'Cannot connect to server. Please ensure the Serverpod server is running on port 8080.';
+        } else {
+          errorMessage = 'Error: $e';
+        }
+
         ScaffoldMessenger.of(context).showSnackBar(
           SnackBar(
-            content: Text('Error: $e'),
+            content: Text(errorMessage),
             backgroundColor: Colors.red,
+            duration: const Duration(seconds: 5),
           ),
         );
       }
