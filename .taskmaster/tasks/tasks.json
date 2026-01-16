@@ -83,7 +83,7 @@
         "testStrategy": "Verify database schema matches PRD exactly via SQL inspection. Test entity CRUD operations with mock data.",
         "priority": "high",
         "dependencies": [],
-        "status": "pending",
+        "status": "done",
         "subtasks": [
           {
             "id": 1,
@@ -143,7 +143,8 @@
             "testStrategy": "SQL queries verify schema exact match to PRD; unit tests for entity CRUD operations succeed with mock data.",
             "parentId": "undefined"
           }
-        ]
+        ],
+        "updatedAt": "2026-01-16T05:41:13.679Z"
       },
       {
         "id": "3",
@@ -156,7 +157,7 @@
           "1",
           "2"
         ],
-        "status": "pending",
+        "status": "done",
         "subtasks": [
           {
             "id": 1,
@@ -219,7 +220,8 @@
             "testStrategy": "Manual UX test: complete flow under 2 minutes. Verify progress bar updates. Test skip functionality saves minimal data correctly.",
             "parentId": "undefined"
           }
-        ]
+        ],
+        "updatedAt": "2026-01-16T06:20:56.734Z"
       },
       {
         "id": "4",
@@ -907,9 +909,9 @@
     ],
     "metadata": {
       "version": "1.0.0",
-      "lastModified": "2026-01-16T04:41:57.785Z",
+      "lastModified": "2026-01-16T06:20:56.737Z",
       "taskCount": 12,
-      "completedCount": 1,
+      "completedCount": 3,
       "tags": [
         "master"
       ]
