@@ -1,0 +1,17 @@
+# RoutineSetup - Optional routine data in ProfileSetupRequest
+
+class: RoutineSetup
+
+fields:
+  ### Routine type (WALK, HYDRATE, PILLS)
+  type: String
+  
+  ### Walk distance in km (for WALK type)
+  walkDistanceKm: double?
+  
+  ### Default window start time in HH:mm format
+  windowStart: String?
+  
+  ### Default window end time in HH:mm format
+  windowEnd: String?
+

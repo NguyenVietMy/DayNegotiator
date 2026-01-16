@@ -1,0 +1,14 @@
+# ProfileLocation - Nested location data in ProfileSetupRequest
+
+class: ProfileLocation
+
+fields:
+  ### Latitude
+  lat: double
+  
+  ### Longitude
+  lng: double
+  
+  ### City name
+  city: String?
+

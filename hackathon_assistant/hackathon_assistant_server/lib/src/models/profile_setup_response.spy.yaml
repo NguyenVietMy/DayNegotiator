@@ -1,0 +1,9 @@
+# ProfileSetupResponse - Response model for POST /profile/setup
+# Matches PRD Section 14.1
+
+class: ProfileSetupResponse
+
+fields:
+  ### Profile ID (UserProfile.id)
+  profileId: int?
+

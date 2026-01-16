@@ -1,0 +1,36 @@
+# ProfileSetupRequest - Request model for POST /profile/setup
+# Matches PRD Section 14.1
+
+class: ProfileSetupRequest
+
+fields:
+  ### IANA timezone string
+  timezone: String
+  
+  ### Wake time in HH:mm format
+  wakeTime: String?
+  
+  ### Sleep time in HH:mm format
+  sleepTime: String?
+  
+  ### Weekend mode enabled flag
+  weekendModeEnabled: bool?
+  
+  ### Night quiet mode enabled flag
+  nightQuietEnabled: bool?
+  
+  ### Weekend delay start time in HH:mm format
+  weekendDelayStartTime: String?
+  
+  ### Quiet hours start in HH:mm format
+  quietHoursStart: String?
+  
+  ### Quiet hours end in HH:mm format
+  quietHoursEnd: String?
+  
+  ### Location data
+  location: ProfileLocation?
+  
+  ### Optional routine setup (for walk routine)
+  routine: RoutineSetup?
+

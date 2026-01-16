@@ -18,7 +18,11 @@ import 'package:serverpod_auth_core_client/serverpod_auth_core_client.dart'
     as _i4;
 import 'package:hackathon_assistant_client/src/protocol/greetings/greeting.dart'
     as _i5;
-import 'protocol.dart' as _i6;
+import 'package:hackathon_assistant_client/src/protocol/profile_setup_response.dart'
+    as _i6;
+import 'package:hackathon_assistant_client/src/protocol/profile_setup_request.dart'
+    as _i7;
+import 'protocol.dart' as _i8;
 
 /// By extending [EmailIdpBaseEndpoint], the email identity provider endpoints
 /// are made available on the server and enable the corresponding sign-in widget
@@ -252,6 +256,24 @@ class EndpointGreeting extends _i2.EndpointRef {
       );
 }
 
+/// Profile endpoint for user profile management
+/// {@category Endpoint}
+class EndpointProfile extends _i2.EndpointRef {
+  EndpointProfile(_i2.EndpointCaller caller) : super(caller);
+
+  @override
+  String get name => 'profile';
+
+  /// Sets up user profile with timezone, location, routines, and preferences
+  /// Matches PRD Section 14.1 POST /profile/setup
+  _i3.Future<_i6.ProfileSetupResponse> setup(_i7.ProfileSetupRequest request) =>
+      caller.callServerEndpoint<_i6.ProfileSetupResponse>(
+        'profile',
+        'setup',
+        {'request': request},
+      );
+}
+
 class Modules {
   Modules(Client client) {
     serverpod_auth_idp = _i1.Caller(client);
@@ -283,7 +305,7 @@ class Client extends _i2.ServerpodClientShared {
     bool? disconnectStreamsOnLostInternetConnection,
   }) : super(
          host,
-         _i6.Protocol(),
+         _i8.Protocol(),
          securityContext: securityContext,
          streamingConnectionTimeout: streamingConnectionTimeout,
          connectionTimeout: connectionTimeout,
@@ -295,6 +317,7 @@ class Client extends _i2.ServerpodClientShared {
     emailIdp = EndpointEmailIdp(this);
     jwtRefresh = EndpointJwtRefresh(this);
     greeting = EndpointGreeting(this);
+    profile = EndpointProfile(this);
     modules = Modules(this);
   }
 
@@ -304,6 +327,8 @@ class Client extends _i2.ServerpodClientShared {
 
   late final EndpointGreeting greeting;
 
+  late final EndpointProfile profile;
+
   late final Modules modules;
 
   @override
@@ -311,6 +336,7 @@ class Client extends _i2.ServerpodClientShared {
     'emailIdp': emailIdp,
     'jwtRefresh': jwtRefresh,
     'greeting': greeting,
+    'profile': profile,
   };
 
   @override
