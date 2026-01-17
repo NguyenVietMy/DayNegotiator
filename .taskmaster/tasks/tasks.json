@@ -329,7 +329,7 @@
         "dependencies": [
           "2"
         ],
-        "status": "pending",
+        "status": "done",
         "subtasks": [
           {
             "id": 1,
@@ -337,9 +337,10 @@
             "description": "Implement the base RuleEngine class structure as a Serverpod service with necessary imports and constructor.",
             "dependencies": [],
             "details": "Create a new Serverpod service class named RuleEngine. Include imports for relevant entities (Routine, SuggestionCard, forecast models). Add constructor accepting userId, routineId, forecast data. Define constants like HEAVY precip threshold (e.g., 5mm/hr matching PRD).",
-            "status": "pending",
+            "status": "done",
             "testStrategy": "Verify class initializes without errors with mock data.",
-            "parentId": "undefined"
+            "parentId": "undefined",
+            "updatedAt": "2026-01-17T13:34:13.324Z"
           },
           {
             "id": 2,
@@ -349,9 +350,10 @@
               1
             ],
             "details": "Implement boolean method evaluateR1(forecast, routine): check forecast.precip >= HEAVY && windowOverlap(routine.window, forecast.window). Define windowOverlap helper: !(end1 <= start2 || end2 <= start1). Handle timezone-aware timestamps from UserProfile.",
-            "status": "pending",
+            "status": "done",
             "testStrategy": "Unit test true/false cases: precip threshold cross, full/partial/no overlap.",
-            "parentId": "undefined"
+            "parentId": "undefined",
+            "updatedAt": "2026-01-17T13:34:14.707Z"
           },
           {
             "id": 3,
@@ -362,9 +364,10 @@
               2
             ],
             "details": "In evaluateR1 true case, construct SuggestionCard: type=WEATHER_WALK_NEGOTIATION, actions=[EARLIER(true), INDOOR(false), SKIP(false)], context JSON with precip, overlap details, routine info per PRD schema. Set status=PENDING, expiresAt.",
-            "status": "pending",
+            "status": "done",
             "testStrategy": "Verify card JSON structure exactly matches PRD spec, actions array correct.",
-            "parentId": "undefined"
+            "parentId": "undefined",
+            "updatedAt": "2026-01-17T13:34:15.846Z"
           },
           {
             "id": 4,
@@ -375,9 +378,10 @@
               3
             ],
             "details": "Add method generateDedupeKey(userId, type, routineId, forecastBucket): concatenate strings with separator (e.g., '_'). Ensure forecastBucket from forecast data (e.g., hourly bucket ID). Set on SuggestionCard before save.",
-            "status": "pending",
+            "status": "done",
             "testStrategy": "Test uniqueness: different inputs produce unique keys, same inputs match.",
-            "parentId": "undefined"
+            "parentId": "undefined",
+            "updatedAt": "2026-01-17T13:34:16.953Z"
           },
           {
             "id": 5,
@@ -389,11 +393,13 @@
               4
             ],
             "details": "Add public evaluate(routineId, forecastBucket) calling R1 logic, save card if triggered. Implement full service method. Add unit tests: mock forecast overlap true/false, precip >=/< HEAVY, verify full card output matches PRD.",
-            "status": "pending",
+            "status": "done",
             "testStrategy": "Unit test full flow: R1 triggers correctly, card structure exact, dedupeKey valid. Edge cases: no overlap, light rain, invalid windows.",
-            "parentId": "undefined"
+            "parentId": "undefined",
+            "updatedAt": "2026-01-17T13:34:17.961Z"
           }
-        ]
+        ],
+        "updatedAt": "2026-01-17T13:34:17.961Z"
       },
       {
         "id": "6",
@@ -930,9 +936,9 @@
     ],
     "metadata": {
       "version": "1.0.0",
-      "lastModified": "2026-01-17T13:00:03.255Z",
+      "lastModified": "2026-01-17T13:34:17.961Z",
       "taskCount": 12,
-      "completedCount": 4,
+      "completedCount": 5,
       "tags": [
         "master"
       ]

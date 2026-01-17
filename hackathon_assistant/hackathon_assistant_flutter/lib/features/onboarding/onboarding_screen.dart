@@ -1,3 +1,4 @@
+import 'dart:async';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
@@ -108,17 +109,50 @@ class _OnboardingScreenState extends ConsumerState<OnboardingScreen>
         return;
       }
 
-      // Get current position
-      Position position = await Geolocator.getCurrentPosition(
-        locationSettings: const LocationSettings(
-          accuracy: LocationAccuracy.medium,
-        ),
-      );
+      // Try to get current position with timeout for emulator compatibility
+      Position? position;
+      
+      try {
+        // First try to get current position with lower accuracy (faster on emulator)
+        position = await Geolocator.getCurrentPosition(
+          locationSettings: const LocationSettings(
+            accuracy: LocationAccuracy.low, // Lower accuracy = faster on emulator
+            timeLimit: Duration(seconds: 10), // Shorter timeout
+          ),
+        ).timeout(
+          const Duration(seconds: 12),
+          onTimeout: () {
+            throw TimeoutException(
+              'Location request timed out',
+              const Duration(seconds: 12),
+            );
+          },
+        );
+      } catch (e) {
+        // If getCurrentPosition fails, try last known position as fallback
+        position = await Geolocator.getLastKnownPosition();
+      }
+      
+      // If still no position, try last known position one more time
+      if (position == null) {
+        position = await Geolocator.getLastKnownPosition();
+      }
+      
+      // If still no position, throw error
+      if (position == null) {
+        throw Exception(
+          'Unable to get location. Please ensure:\n'
+          '1. Location services are enabled in emulator settings\n'
+          '2. A mock location is set in Extended Controls → Location\n'
+          '3. Location permission is granted to the app',
+        );
+      }
 
       // Reverse geocode to get city name
+      final finalPosition = position!; // Safe to use ! here since we checked null above
       List<Placemark> placemarks = await placemarkFromCoordinates(
-        position.latitude,
-        position.longitude,
+        finalPosition.latitude,
+        finalPosition.longitude,
       );
 
       String? city;
@@ -130,8 +164,8 @@ class _OnboardingScreenState extends ConsumerState<OnboardingScreen>
       }
 
       setState(() {
-        _locationLat = position.latitude;
-        _locationLng = position.longitude;
+        _locationLat = finalPosition.latitude;
+        _locationLng = finalPosition.longitude;
         _locationCity = city;
         _isLoadingLocation = false;
       });
@@ -140,8 +174,21 @@ class _OnboardingScreenState extends ConsumerState<OnboardingScreen>
         _isLoadingLocation = false;
       });
       if (mounted) {
+        String errorMessage = 'Failed to get location';
+        if (e is TimeoutException) {
+          errorMessage = 'Location request timed out. If using an emulator, please set a mock location in the emulator settings (three dots menu → Location).';
+        } else if (e.toString().contains('permission')) {
+          errorMessage = 'Location permission denied. Please enable location permissions in app settings.';
+        } else {
+          errorMessage = 'Failed to get location: ${e.toString()}';
+        }
+        
         ScaffoldMessenger.of(context).showSnackBar(
-          SnackBar(content: Text('Failed to get location: $e')),
+          SnackBar(
+            content: Text(errorMessage),
+            duration: const Duration(seconds: 5),
+            backgroundColor: Colors.red,
+          ),
         );
       }
     }
@@ -338,6 +385,122 @@ class _OnboardingScreenState extends ConsumerState<OnboardingScreen>
         ],
       ),
     );
+  }
+
+  Future<void> _showManualLocationDialog() async {
+    final latController = TextEditingController(
+      text: _locationLat?.toStringAsFixed(4) ?? '',
+    );
+    final lngController = TextEditingController(
+      text: _locationLng?.toStringAsFixed(4) ?? '',
+    );
+
+    final result = await showDialog<bool>(
+      context: context,
+      builder: (context) => AlertDialog(
+        title: const Text('Enter Location Manually'),
+        content: Column(
+          mainAxisSize: MainAxisSize.min,
+          children: [
+            const Text(
+              'Enter latitude and longitude coordinates.\n\n'
+              'Example: San Francisco\n'
+              'Lat: 37.7749\n'
+              'Lng: -122.4194',
+              style: TextStyle(fontSize: 12),
+            ),
+            const SizedBox(height: 16),
+            TextField(
+              controller: latController,
+              decoration: const InputDecoration(
+                labelText: 'Latitude',
+                hintText: '37.7749',
+                border: OutlineInputBorder(),
+              ),
+              keyboardType: const TextInputType.numberWithOptions(decimal: true),
+            ),
+            const SizedBox(height: 12),
+            TextField(
+              controller: lngController,
+              decoration: const InputDecoration(
+                labelText: 'Longitude',
+                hintText: '-122.4194',
+                border: OutlineInputBorder(),
+              ),
+              keyboardType: const TextInputType.numberWithOptions(decimal: true),
+            ),
+          ],
+        ),
+        actions: [
+          TextButton(
+            onPressed: () => Navigator.of(context).pop(false),
+            child: const Text('Cancel'),
+          ),
+          TextButton(
+            onPressed: () => Navigator.of(context).pop(true),
+            child: const Text('Save'),
+          ),
+        ],
+      ),
+    );
+
+    if (result == true) {
+      final lat = double.tryParse(latController.text);
+      final lng = double.tryParse(lngController.text);
+
+      if (lat == null || lng == null) {
+        if (mounted) {
+          ScaffoldMessenger.of(context).showSnackBar(
+            const SnackBar(
+              content: Text('Please enter valid latitude and longitude values'),
+              backgroundColor: Colors.red,
+            ),
+          );
+        }
+        return;
+      }
+
+      if (lat < -90 || lat > 90 || lng < -180 || lng > 180) {
+        if (mounted) {
+          ScaffoldMessenger.of(context).showSnackBar(
+            const SnackBar(
+              content: Text('Latitude must be between -90 and 90. Longitude must be between -180 and 180.'),
+              backgroundColor: Colors.red,
+            ),
+          );
+        }
+        return;
+      }
+
+      // Try to get city name from coordinates
+      String? city;
+      try {
+        final placemarks = await placemarkFromCoordinates(lat, lng);
+        if (placemarks.isNotEmpty) {
+          final place = placemarks.first;
+          city = place.locality ??
+              place.subAdministrativeArea ??
+              place.administrativeArea;
+        }
+      } catch (e) {
+        // If geocoding fails, just continue without city name
+      }
+
+      setState(() {
+        _locationLat = lat;
+        _locationLng = lng;
+        _locationCity = city;
+      });
+
+      if (mounted) {
+        ScaffoldMessenger.of(context).showSnackBar(
+          const SnackBar(
+            content: Text('Location saved successfully'),
+            backgroundColor: Colors.green,
+          ),
+        );
+      }
+    }
   }
 
   Widget _buildHelpIcon(String title, String message) {
@@ -537,20 +700,34 @@ class _OnboardingScreenState extends ConsumerState<OnboardingScreen>
                                 ],
                               ),
                             ),
-                          ElevatedButton.icon(
-                            onPressed: _isLoadingLocation
-                                ? null
-                                : _getCurrentLocation,
-                            icon: _isLoadingLocation
-                                ? const SizedBox(
-                                    width: 16,
-                                    height: 16,
-                                    child: CircularProgressIndicator(
-                                      strokeWidth: 2,
-                                    ),
-                                  )
-                                : const Icon(Icons.location_on),
-                            label: const Text('Get Current Location'),
+                          Row(
+                            children: [
+                              Expanded(
+                                child: ElevatedButton.icon(
+                                  onPressed: _isLoadingLocation
+                                      ? null
+                                      : _getCurrentLocation,
+                                  icon: _isLoadingLocation
+                                      ? const SizedBox(
+                                          width: 16,
+                                          height: 16,
+                                          child: CircularProgressIndicator(
+                                            strokeWidth: 2,
+                                          ),
+                                        )
+                                      : const Icon(Icons.location_on),
+                                  label: const Text('Get Current Location'),
+                                ),
+                              ),
+                              const SizedBox(width: 8),
+                              IconButton(
+                                onPressed: _isLoadingLocation
+                                    ? null
+                                    : _showManualLocationDialog,
+                                icon: const Icon(Icons.edit_location),
+                                tooltip: 'Enter location manually',
+                              ),
+                            ],
                           ),
                         ],
                       ),
