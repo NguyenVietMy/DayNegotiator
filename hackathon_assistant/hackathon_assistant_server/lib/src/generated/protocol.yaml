@@ -8,6 +8,9 @@ emailIdp:
   - finishPasswordReset:
 jwtRefresh:
   - refreshAccessToken:
+demoWeather:
+  - setWeatherOverride:
+  - removeWeatherOverride:
 greeting:
   - hello:
 profile:

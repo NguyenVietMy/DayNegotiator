@@ -13,14 +13,18 @@
 import 'package:serverpod/serverpod.dart' as _i1;
 import '../auth/email_idp_endpoint.dart' as _i2;
 import '../auth/jwt_refresh_endpoint.dart' as _i3;
-import '../greetings/greeting_endpoint.dart' as _i4;
-import '../profile/profile_endpoint.dart' as _i5;
+import '../demo/demo_weather_endpoint.dart' as _i4;
+import '../greetings/greeting_endpoint.dart' as _i5;
+import '../profile/profile_endpoint.dart' as _i6;
 import 'package:hackathon_assistant_server/src/generated/profile_setup_request.dart'
-    as _i6;
-import 'package:serverpod_auth_idp_server/serverpod_auth_idp_server.dart'
     as _i7;
-import 'package:serverpod_auth_core_server/serverpod_auth_core_server.dart'
+import 'package:serverpod_auth_idp_server/serverpod_auth_idp_server.dart'
     as _i8;
+import 'package:serverpod_auth_core_server/serverpod_auth_core_server.dart'
+    as _i9;
+import 'package:hackathon_assistant_server/src/generated/future_calls.dart'
+    as _i10;
+export 'future_calls.dart' show ServerpodFutureCallsGetter;
 
 class Endpoints extends _i1.EndpointDispatch {
   @override
@@ -38,13 +42,19 @@ class Endpoints extends _i1.EndpointDispatch {
           'jwtRefresh',
           null,
         ),
-      'greeting': _i4.GreetingEndpoint()
+      'demoWeather': _i4.DemoWeatherEndpoint()
+        ..initialize(
+          server,
+          'demoWeather',
+          null,
+        ),
+      'greeting': _i5.GreetingEndpoint()
         ..initialize(
           server,
           'greeting',
           null,
         ),
-      'profile': _i5.ProfileEndpoint()
+      'profile': _i6.ProfileEndpoint()
         ..initialize(
           server,
           'profile',
@@ -245,6 +255,53 @@ class Endpoints extends _i1.EndpointDispatch {
         ),
       },
     );
+    connectors['demoWeather'] = _i1.EndpointConnector(
+      name: 'demoWeather',
+      endpoint: endpoints['demoWeather']!,
+      methodConnectors: {
+        'setWeatherOverride': _i1.MethodConnector(
+          name: 'setWeatherOverride',
+          params: {
+            'precip': _i1.ParameterDescription(
+              name: 'precip',
+              type: _i1.getType<String>(),
+              nullable: false,
+            ),
+            'start': _i1.ParameterDescription(
+              name: 'start',
+              type: _i1.getType<DateTime>(),
+              nullable: false,
+            ),
+            'end': _i1.ParameterDescription(
+              name: 'end',
+              type: _i1.getType<DateTime>(),
+              nullable: false,
+            ),
+          },
+          call:
+              (
+                _i1.Session session,
+                Map<String, dynamic> params,
+              ) async => (endpoints['demoWeather'] as _i4.DemoWeatherEndpoint)
+                  .setWeatherOverride(
+                    session,
+                    params['precip'],
+                    params['start'],
+                    params['end'],
+                  ),
+        ),
+        'removeWeatherOverride': _i1.MethodConnector(
+          name: 'removeWeatherOverride',
+          params: {},
+          call:
+              (
+                _i1.Session session,
+                Map<String, dynamic> params,
+              ) async => (endpoints['demoWeather'] as _i4.DemoWeatherEndpoint)
+                  .removeWeatherOverride(session),
+        ),
+      },
+    );
     connectors['greeting'] = _i1.EndpointConnector(
       name: 'greeting',
       endpoint: endpoints['greeting']!,
@@ -262,7 +319,7 @@ class Endpoints extends _i1.EndpointDispatch {
               (
                 _i1.Session session,
                 Map<String, dynamic> params,
-              ) async => (endpoints['greeting'] as _i4.GreetingEndpoint).hello(
+              ) async => (endpoints['greeting'] as _i5.GreetingEndpoint).hello(
                 session,
                 params['name'],
               ),
@@ -278,7 +335,7 @@ class Endpoints extends _i1.EndpointDispatch {
           params: {
             'request': _i1.ParameterDescription(
               name: 'request',
-              type: _i1.getType<_i6.ProfileSetupRequest>(),
+              type: _i1.getType<_i7.ProfileSetupRequest>(),
               nullable: false,
             ),
           },
@@ -286,16 +343,21 @@ class Endpoints extends _i1.EndpointDispatch {
               (
                 _i1.Session session,
                 Map<String, dynamic> params,
-              ) async => (endpoints['profile'] as _i5.ProfileEndpoint).setup(
+              ) async => (endpoints['profile'] as _i6.ProfileEndpoint).setup(
                 session,
                 params['request'],
               ),
         ),
       },
     );
-    modules['serverpod_auth_idp'] = _i7.Endpoints()
+    modules['serverpod_auth_idp'] = _i8.Endpoints()
       ..initializeEndpoints(server);
-    modules['serverpod_auth_core'] = _i8.Endpoints()
+    modules['serverpod_auth_core'] = _i9.Endpoints()
       ..initializeEndpoints(server);
+  }
+
+  @override
+  _i1.FutureCallDispatch? get futureCalls {
+    return _i10.FutureCalls();
   }
 }

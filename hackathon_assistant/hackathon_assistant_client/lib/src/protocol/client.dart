@@ -238,6 +238,42 @@ class EndpointJwtRefresh extends _i4.EndpointRefreshJwtTokens {
   );
 }
 
+/// Demo weather override endpoint
+/// Allows setting fake weather data for testing/demo purposes
+/// Matches PRD Section 13.2 - Demo Weather Mode
+/// {@category Endpoint}
+class EndpointDemoWeather extends _i2.EndpointRef {
+  EndpointDemoWeather(_i2.EndpointCaller caller) : super(caller);
+
+  @override
+  String get name => 'demoWeather';
+
+  /// POST /demo/weatherOverride
+  /// Sets a demo weather override for the authenticated user
+  /// Request: { "precip": "HEAVY", "start": "2026-01-17T16:00:00Z", "end": "2026-01-17T18:00:00Z" }
+  _i3.Future<void> setWeatherOverride(
+    String precip,
+    DateTime start,
+    DateTime end,
+  ) => caller.callServerEndpoint<void>(
+    'demoWeather',
+    'setWeatherOverride',
+    {
+      'precip': precip,
+      'start': start,
+      'end': end,
+    },
+  );
+
+  /// DELETE /demo/weatherOverride
+  /// Removes the demo weather override for the authenticated user
+  _i3.Future<void> removeWeatherOverride() => caller.callServerEndpoint<void>(
+    'demoWeather',
+    'removeWeatherOverride',
+    {},
+  );
+}
+
 /// This is an example endpoint that returns a greeting message through
 /// its [hello] method.
 /// {@category Endpoint}
@@ -316,6 +352,7 @@ class Client extends _i2.ServerpodClientShared {
        ) {
     emailIdp = EndpointEmailIdp(this);
     jwtRefresh = EndpointJwtRefresh(this);
+    demoWeather = EndpointDemoWeather(this);
     greeting = EndpointGreeting(this);
     profile = EndpointProfile(this);
     modules = Modules(this);
@@ -324,6 +361,8 @@ class Client extends _i2.ServerpodClientShared {
   late final EndpointEmailIdp emailIdp;
 
   late final EndpointJwtRefresh jwtRefresh;
+
+  late final EndpointDemoWeather demoWeather;
 
   late final EndpointGreeting greeting;
 
@@ -335,6 +374,7 @@ class Client extends _i2.ServerpodClientShared {
   Map<String, _i2.EndpointRef> get endpointRefLookup => {
     'emailIdp': emailIdp,
     'jwtRefresh': jwtRefresh,
+    'demoWeather': demoWeather,
     'greeting': greeting,
     'profile': profile,
   };

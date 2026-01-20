@@ -17,9 +17,10 @@
             "description": "Initialize a new Flutter project and set up the lib directory structure following best practices for features and core modules.",
             "dependencies": [],
             "details": "Run 'flutter create app_name', then create directories: lib/features/today_feed, lib/features/plan, lib/features/settings, lib/features/onboarding, lib/core/services, lib/core/models, lib/core/repositories. Ensure separation of UI and Data layers per Flutter architecture guide.",
-            "status": "pending",
+            "status": "done",
             "testStrategy": "Verify folder structure exists and project runs 'flutter pub get' without errors.",
-            "parentId": "undefined"
+            "parentId": "undefined",
+            "updatedAt": "2026-01-17T12:42:36.974Z"
           },
           {
             "id": 2,
@@ -29,9 +30,10 @@
               1
             ],
             "details": "Update pubspec.yaml with serverpod_flutter: ^latest_version, run 'flutter pub get'. Configure serverpod.yaml with endpoint URLs, run 'flutter packages pub run build_runner build' to generate client code in lib/core/services.",
-            "status": "pending",
+            "status": "done",
             "testStrategy": "Verify generated client files exist and import without errors. Test basic client initialization.",
-            "parentId": "undefined"
+            "parentId": "undefined",
+            "updatedAt": "2026-01-17T12:42:37.811Z"
           },
           {
             "id": 3,
@@ -41,9 +43,10 @@
               1
             ],
             "details": "In main.dart, wrap app with MaterialApp.router, define GoRouter with routes for today_feed, plan, settings, onboarding. Create lib/core/routes/router.dart with initialLocation to onboarding. Ensure proper navigation guards.",
-            "status": "pending",
+            "status": "done",
             "testStrategy": "Test navigation between routes using integration tests. Verify deep links work if configured.",
-            "parentId": "undefined"
+            "parentId": "undefined",
+            "updatedAt": "2026-01-17T12:42:39.769Z"
           },
           {
             "id": 4,
@@ -54,9 +57,10 @@
               2
             ],
             "details": "Add flutter_riverpod dependency, wrap main app with ProviderScope. Create providers in lib/core/providers for Serverpod client, auth state. Implement repositories in core/repositories using generated Serverpod client. Views in features/ use ConsumerWidget.",
-            "status": "pending",
+            "status": "done",
             "testStrategy": "Unit test providers with mock repositories. Verify state updates trigger UI rebuilds correctly.",
-            "parentId": "undefined"
+            "parentId": "undefined",
+            "updatedAt": "2026-01-17T12:42:40.614Z"
           },
           {
             "id": 5,
@@ -68,12 +72,13 @@
               4
             ],
             "details": "Run 'flutter build ios' and 'flutter build apk --debug'. Implement init function in main.dart that calls Serverpod client.connect() to dev server URL. Add error handling for connection failures with retry logic.",
-            "status": "pending",
+            "status": "done",
             "testStrategy": "Test builds succeed on both platforms. Integration test confirms Serverpod client connects and basic endpoint call returns mock data.",
-            "parentId": "undefined"
+            "parentId": "undefined",
+            "updatedAt": "2026-01-17T12:42:43.162Z"
           }
         ],
-        "updatedAt": "2026-01-16T04:41:57.783Z"
+        "updatedAt": "2026-01-17T12:42:43.162Z"
       },
       {
         "id": "2",
@@ -91,9 +96,10 @@
             "description": "Create Serverpod entities for UserProfile with all PRD fields including timezone, locationLat/Lng, modes, and Routine with type enum (WALK|HYDRATE|PILLS) and params JSON.",
             "dependencies": [],
             "details": "Use Serverpod @Entity annotation. Define fields with correct types: String id, timezone (String), locationLat/double, locationLng/double, modes (List<String> or JSON). Routine: type (String enum), params (jsonb). Ensure foreign keys like userId.",
-            "status": "pending",
+            "status": "done",
             "testStrategy": "Verify entity classes compile and fields match PRD schema via code review.",
-            "parentId": "undefined"
+            "parentId": "undefined",
+            "updatedAt": "2026-01-17T12:42:43.923Z"
           },
           {
             "id": 2,
@@ -103,9 +109,10 @@
               1
             ],
             "details": "TimeBlock: startAt/endAt (DateTime), source (String enum). SuggestionCard: type/status (enums), dedupeKey (String), userId. ActionLog: log fields like action, timestamp, userId. Add Table relations where needed (e.g., SuggestionCard to userId).",
-            "status": "pending",
+            "status": "done",
             "testStrategy": "Check entity definitions for correct data types and relationships via static analysis.",
-            "parentId": "undefined"
+            "parentId": "undefined",
+            "updatedAt": "2026-01-17T12:42:44.710Z"
           },
           {
             "id": 3,
@@ -115,9 +122,10 @@
               2
             ],
             "details": "Use Serverpod @index annotation: single indexes on userId (UserProfile, TimeBlock, etc.), dedupeKey (SuggestionCard), startAt (TimeBlock); composite on (status, expiresAt) for SuggestionCard. Ensure unique where appropriate.",
-            "status": "pending",
+            "status": "done",
             "testStrategy": "Inspect generated YAML files to confirm index definitions match specs.",
-            "parentId": "undefined"
+            "parentId": "undefined",
+            "updatedAt": "2026-01-17T12:42:46.280Z"
           },
           {
             "id": 4,
@@ -127,9 +135,10 @@
               3
             ],
             "details": "Execute 'serverpod generate' in project root. Verify lib/src/generated/ contains entity modules, database.yaml, and protocols.yaml without errors. Fix any generation issues from field types.",
-            "status": "pending",
+            "status": "done",
             "testStrategy": "Confirm no generation errors and YAML schema reflects all entities/indexes.",
-            "parentId": "undefined"
+            "parentId": "undefined",
+            "updatedAt": "2026-01-17T12:42:47.078Z"
           },
           {
             "id": 5,
@@ -139,12 +148,13 @@
               4
             ],
             "details": "Run 'serverpod create-migrations' then 'serverpod run migrations'. Connect to DB (psql/psqlite) and inspect tables/columns/indexes. Test basic CRUD with session.insert/find methods using mock data.",
-            "status": "pending",
+            "status": "done",
             "testStrategy": "SQL queries verify schema exact match to PRD; unit tests for entity CRUD operations succeed with mock data.",
-            "parentId": "undefined"
+            "parentId": "undefined",
+            "updatedAt": "2026-01-17T12:42:47.834Z"
           }
         ],
-        "updatedAt": "2026-01-16T05:41:13.679Z"
+        "updatedAt": "2026-01-17T12:42:47.834Z"
       },
       {
         "id": "3",
@@ -165,9 +175,10 @@
             "description": "Build the basic Onboarding screen with form fields for timezone picker, sleep/wake time pickers, location input, routine creation fields, and mode toggles.",
             "dependencies": [],
             "details": "Use Flutter Form widget with Column layout. Implement timezone picker with auto-detect using device timezone package. Add TimePicker for sleep/wake times. Include TextField for city with lat/lng display. Add sliders/toggles for walk distance (0-50km) and time window, plus mode switches. Style per app theme.",
-            "status": "pending",
+            "status": "done",
             "testStrategy": "Verify form renders all fields correctly. Test timezone auto-detect matches device. Ensure initial values load properly.",
-            "parentId": "undefined"
+            "parentId": "undefined",
+            "updatedAt": "2026-01-17T12:44:22.162Z"
           },
           {
             "id": 2,
@@ -177,9 +188,10 @@
               1
             ],
             "details": "Create Form validators for each field. Time window: validate startTime.isBefore(endTime). Distance: clamp between 0.0 and 50.0 km. Timezone: validate against known timezone list. Location: require valid lat/lng or city. Show error messages below each invalid field using Flutter's validator pattern.",
-            "status": "pending",
+            "status": "done",
             "testStrategy": "Unit test validators with edge cases: equal start/end times, distance -1/51km, invalid timezone. Widget test form submission rejection on invalid data.",
-            "parentId": "undefined"
+            "parentId": "undefined",
+            "updatedAt": "2026-01-17T12:44:24.499Z"
           },
           {
             "id": 3,
@@ -190,9 +202,10 @@
               2
             ],
             "details": "Create ProfileSetupRepository with Serverpod client call. Map form data to exact request model from PRD: {timezone, sleepTime, wakeTime, location{lat, lng, city}, routine{walkDistanceKm, window{start, end}}, modes[]}. Handle loading state and error display. Use try-catch for network failures.",
-            "status": "pending",
+            "status": "done",
             "testStrategy": "Mock Serverpod response. Verify request payload JSON matches PRD structure exactly. Test error handling displays user-friendly messages.",
-            "parentId": "undefined"
+            "parentId": "undefined",
+            "updatedAt": "2026-01-17T12:44:25.617Z"
           },
           {
             "id": 4,
@@ -202,9 +215,10 @@
               3
             ],
             "details": "Use GoRouter or Navigator.pushReplacement to route to TodayFeed screen on 200 response. Show loading spinner during API call. Display snackbar for success ('Profile saved!') or errors ('Please check your inputs'). Prevent multiple submissions with submit button disable.",
-            "status": "pending",
+            "status": "done",
             "testStrategy": "Integration test: mock success response navigates correctly. Mock failure shows error UI. Verify no double-submission on rapid taps.",
-            "parentId": "undefined"
+            "parentId": "undefined",
+            "updatedAt": "2026-01-17T12:44:27.159Z"
           },
           {
             "id": 5,
@@ -216,12 +230,13 @@
               4
             ],
             "details": "Add LinearProgressIndicator showing 100% on submit. Implement contextual tooltips for complex fields (walk window, modes). Add subtle animations for field focus. Include 'Skip' button (saves minimal profile). Ensure form is scrollable and keyboard-friendly. Test on different screen sizes.",
-            "status": "pending",
+            "status": "done",
             "testStrategy": "Manual UX test: complete flow under 2 minutes. Verify progress bar updates. Test skip functionality saves minimal data correctly.",
-            "parentId": "undefined"
+            "parentId": "undefined",
+            "updatedAt": "2026-01-17T12:44:27.948Z"
           }
         ],
-        "updatedAt": "2026-01-16T06:20:56.734Z"
+        "updatedAt": "2026-01-17T12:44:27.948Z"
       },
       {
         "id": "4",
@@ -234,7 +249,7 @@
           "1",
           "2"
         ],
-        "status": "pending",
+        "status": "done",
         "subtasks": [
           {
             "id": 1,
@@ -242,9 +257,10 @@
             "description": "Build the main Scaffold structure for Today Feed screen with AppBar and body container for ListView",
             "dependencies": [],
             "details": "Create Stateless/StatefulWidget with Scaffold, AppBar(title: 'Today'), body: Container with ListView.builder or empty state placeholder. Use proper padding and safe area.",
-            "status": "pending",
+            "status": "done",
             "testStrategy": "Verify screen scaffolds correctly with AppBar and empty body container renders without errors",
-            "parentId": "undefined"
+            "parentId": "undefined",
+            "updatedAt": "2026-01-17T12:59:59.197Z"
           },
           {
             "id": 2,
@@ -254,9 +270,10 @@
               1
             ],
             "details": "Use http GET /today/feed endpoint. Implement FutureBuilder or state management for loading spinner, error widget, and data list. Parse JSON response into SuggestionCard model list.",
-            "status": "pending",
+            "status": "done",
             "testStrategy": "Test API call returns mock data successfully. Verify loading spinner shows during fetch. Test error state displays on 500 response.",
-            "parentId": "undefined"
+            "parentId": "undefined",
+            "updatedAt": "2026-01-17T13:00:00.542Z"
           },
           {
             "id": 3,
@@ -266,9 +283,10 @@
               1
             ],
             "details": "Card with Column: title (bold), context snippet (weather+routine Row), action chips (Earlier/Indoor/Skip as ChoiceChip), status indicator (CircleAvatar with color/icon). Implement onTap for card navigation.",
-            "status": "pending",
+            "status": "done",
             "testStrategy": "Verify card renders all elements: title, context text, 3 action chips, status dot. Test chip taps trigger callbacks.",
-            "parentId": "undefined"
+            "parentId": "undefined",
+            "updatedAt": "2026-01-17T13:00:01.488Z"
           },
           {
             "id": 4,
@@ -279,9 +297,10 @@
               3
             ],
             "details": "Use ListView.builder(itemCount: cards.length, itemBuilder: (context, index) => SuggestionCard(cards[index])). Add conditional empty states: 'Add routine to get started' or 'No suggestions right now' with centered Column+icon.",
-            "status": "pending",
+            "status": "done",
             "testStrategy": "Test ListView renders 3+ mock cards smoothly. Verify empty state A shows when no routines. Verify empty state B shows when API returns empty array.",
-            "parentId": "undefined"
+            "parentId": "undefined",
+            "updatedAt": "2026-01-17T13:00:02.315Z"
           },
           {
             "id": 5,
@@ -292,11 +311,13 @@
               4
             ],
             "details": "On card tap: Navigator.push to detail screen with card ID. On chip taps: show confirmation dialog then POST to action endpoint with payload (Earlier:pace, Indoor:fixed, Skip:mark). Show snackbar feedback. Update local card status optimistically.",
-            "status": "pending",
+            "status": "done",
             "testStrategy": "Test card tap navigates to detail. Test each chip POSTs correct payload to mock endpoint. Verify optimistic UI updates and snackbar shows success/error.",
-            "parentId": "undefined"
+            "parentId": "undefined",
+            "updatedAt": "2026-01-17T13:00:03.254Z"
           }
-        ]
+        ],
+        "updatedAt": "2026-01-17T13:00:03.254Z"
       },
       {
         "id": "5",
@@ -308,7 +329,7 @@
         "dependencies": [
           "2"
         ],
-        "status": "pending",
+        "status": "done",
         "subtasks": [
           {
             "id": 1,
@@ -316,9 +337,10 @@
             "description": "Implement the base RuleEngine class structure as a Serverpod service with necessary imports and constructor.",
             "dependencies": [],
             "details": "Create a new Serverpod service class named RuleEngine. Include imports for relevant entities (Routine, SuggestionCard, forecast models). Add constructor accepting userId, routineId, forecast data. Define constants like HEAVY precip threshold (e.g., 5mm/hr matching PRD).",
-            "status": "pending",
+            "status": "done",
             "testStrategy": "Verify class initializes without errors with mock data.",
-            "parentId": "undefined"
+            "parentId": "undefined",
+            "updatedAt": "2026-01-17T13:34:13.324Z"
           },
           {
             "id": 2,
@@ -328,9 +350,10 @@
               1
             ],
             "details": "Implement boolean method evaluateR1(forecast, routine): check forecast.precip >= HEAVY && windowOverlap(routine.window, forecast.window). Define windowOverlap helper: !(end1 <= start2 || end2 <= start1). Handle timezone-aware timestamps from UserProfile.",
-            "status": "pending",
+            "status": "done",
             "testStrategy": "Unit test true/false cases: precip threshold cross, full/partial/no overlap.",
-            "parentId": "undefined"
+            "parentId": "undefined",
+            "updatedAt": "2026-01-17T13:34:14.707Z"
           },
           {
             "id": 3,
@@ -341,9 +364,10 @@
               2
             ],
             "details": "In evaluateR1 true case, construct SuggestionCard: type=WEATHER_WALK_NEGOTIATION, actions=[EARLIER(true), INDOOR(false), SKIP(false)], context JSON with precip, overlap details, routine info per PRD schema. Set status=PENDING, expiresAt.",
-            "status": "pending",
+            "status": "done",
             "testStrategy": "Verify card JSON structure exactly matches PRD spec, actions array correct.",
-            "parentId": "undefined"
+            "parentId": "undefined",
+            "updatedAt": "2026-01-17T13:34:15.846Z"
           },
           {
             "id": 4,
@@ -354,9 +378,10 @@
               3
             ],
             "details": "Add method generateDedupeKey(userId, type, routineId, forecastBucket): concatenate strings with separator (e.g., '_'). Ensure forecastBucket from forecast data (e.g., hourly bucket ID). Set on SuggestionCard before save.",
-            "status": "pending",
+            "status": "done",
             "testStrategy": "Test uniqueness: different inputs produce unique keys, same inputs match.",
-            "parentId": "undefined"
+            "parentId": "undefined",
+            "updatedAt": "2026-01-17T13:34:16.953Z"
           },
           {
             "id": 5,
@@ -368,11 +393,13 @@
               4
             ],
             "details": "Add public evaluate(routineId, forecastBucket) calling R1 logic, save card if triggered. Implement full service method. Add unit tests: mock forecast overlap true/false, precip >=/< HEAVY, verify full card output matches PRD.",
-            "status": "pending",
+            "status": "done",
             "testStrategy": "Unit test full flow: R1 triggers correctly, card structure exact, dedupeKey valid. Edge cases: no overlap, light rain, invalid windows.",
-            "parentId": "undefined"
+            "parentId": "undefined",
+            "updatedAt": "2026-01-17T13:34:17.961Z"
           }
-        ]
+        ],
+        "updatedAt": "2026-01-17T13:34:17.961Z"
       },
       {
         "id": "6",
@@ -909,9 +936,9 @@
     ],
     "metadata": {
       "version": "1.0.0",
-      "lastModified": "2026-01-16T06:20:56.737Z",
+      "lastModified": "2026-01-17T13:34:17.961Z",
       "taskCount": 12,
-      "completedCount": 3,
+      "completedCount": 5,
       "tags": [
         "master"
       ]
