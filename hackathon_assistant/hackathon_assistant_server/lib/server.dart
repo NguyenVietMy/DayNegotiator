@@ -8,6 +8,7 @@ import 'src/generated/endpoints.dart';
 import 'src/generated/protocol.dart';
 import 'src/web/routes/app_config_route.dart';
 import 'src/web/routes/root.dart';
+import 'src/jobs/forecast_evaluation_job.dart';
 
 /// The starting point of the Serverpod server.
 void run(List<String> args) async {
@@ -73,8 +74,21 @@ void run(List<String> args) async {
     );
   }
 
+  // Register scheduled jobs
+  pod.registerFutureCall(
+    ForecastEvaluationJob(),
+    'ForecastEvaluationJob',
+  );
+
   // Start the server.
   await pod.start();
+
+  // Schedule the job to run every 60 minutes
+  // First run will be scheduled immediately, then job reschedules itself
+  await pod.futureCalls.callWithDelay(
+    const Duration(minutes: 60), // Run 60 minutes after startup (production schedule)
+    identifier: 'ForecastEvaluationJob',
+  ).forecastEvaluationJob.invoke(null);
 }
 
 void _sendRegistrationCode(
